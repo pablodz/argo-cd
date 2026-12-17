@@ -6,6 +6,7 @@ import './flex-top-bar.scss';
 
 // Extend Toolbar type to support options on the right and auth control
 export interface ToolbarWithOptions extends Toolbar {
+    searchRow?: boolean;
     options?: React.ReactNode;
     addAuth?: boolean; // defaults to true
 }
@@ -39,7 +40,7 @@ export const FlexTopBar = (props: FlexTopBarProps) => {
 
     return (
         <React.Fragment>
-            <div ref={topBarRef} className='top-bar row flex-top-bar' key='tool-bar'>
+            <div ref={topBarRef} className={`top-bar row flex-top-bar${props.toolbar.searchRow ? ' flex-top-bar--search' : ''}`} key='tool-bar'>
                 <FlexTopBarContent toolbar={props.toolbar} />
             </div>
             <div className='flex-top-bar__padder' style={topBarHeight === undefined ? undefined : {height: topBarHeight}} />
@@ -50,6 +51,18 @@ export const FlexTopBar = (props: FlexTopBarProps) => {
 const FlexTopBarContent = (props: {toolbar: ToolbarWithOptions}) => {
     const shouldAddAuth = props.toolbar.addAuth !== false;
 
+    const tools = (
+        <>
+            {props.toolbar.tools && <div className='flex-top-bar__tools-left'>{props.toolbar.tools}</div>}
+            {(props.toolbar.options || shouldAddAuth) && (
+                <div className='flex-top-bar__tools-right'>
+                    {props.toolbar.options}
+                    {shouldAddAuth && <AuthOption />}
+                </div>
+            )}
+        </>
+    );
+
     return (
         <React.Fragment>
             <div className='flex-top-bar__actions'>
@@ -59,12 +72,12 @@ const FlexTopBarContent = (props: {toolbar: ToolbarWithOptions}) => {
                             <Tooltip className='custom-tooltip' content={item.title} key={item.qeId || i}>
                                 <button
                                     disabled={!!item.disabled}
+                                    aria-label={typeof item.title === 'string' ? item.title : undefined}
                                     qe-id={item.qeId}
                                     className='argo-button argo-button--base'
                                     onClick={() => item.action()}
-                                    style={{marginRight: 2}}
                                     key={i}>
-                                    {item.iconClassName && <i className={item.iconClassName} style={{marginLeft: '-5px', marginRight: '5px'}} />}
+                                    {item.iconClassName && <i className={item.iconClassName} />}
                                     <span className='show-for-large'>{item.title}</span>
                                 </button>
                             </Tooltip>
@@ -72,15 +85,7 @@ const FlexTopBarContent = (props: {toolbar: ToolbarWithOptions}) => {
                     </React.Fragment>
                 )}
             </div>
-            <div className='flex-top-bar__tools'>
-                {props.toolbar.tools && <div className='flex-top-bar__tools-left'>{props.toolbar.tools}</div>}
-                {(props.toolbar.options || shouldAddAuth) && (
-                    <div className='flex-top-bar__tools-right'>
-                        {props.toolbar.options}
-                        {shouldAddAuth && <AuthOption />}
-                    </div>
-                )}
-            </div>
+            {props.toolbar.searchRow ? tools : <div className='flex-top-bar__tools'>{tools}</div>}
         </React.Fragment>
     );
 };

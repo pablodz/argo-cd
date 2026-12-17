@@ -219,3 +219,36 @@ test('AppsListPaginate pages through the rows on the client', () => {
     );
     expect(screen.getByText('c')).toBeInTheDocument();
 });
+
+test('reuses filtered applications across page changes and only reapplies search when typing', async () => {
+    const client = new QueryClient();
+    const wrapper = ({children}: {children: React.ReactNode}) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const {result, rerender} = renderHook((prefs: AppsListSourceQuery['pref']) => useApplicationsList({pref: prefs, appNamespace: '', hydratorEnabled: false}), {
+        wrapper,
+        initialProps: pref()
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const initial = result.current;
+
+    rerender({...pref({view: 'list'}), page: 1});
+    expect(result.current.rows).toBe(initial.rows);
+    expect(result.current.stats).toBe(initial.stats);
+
+    rerender({...pref(), search: 'b'});
+    expect(result.current.facets).toBe(initial.facets);
+    expect(result.current.rows).toHaveLength(1);
+    expect(result.current.rows[0]).toBe(initial.rows[1]);
+    expect(result.current.stats.totalByHealthStatus).toEqual({Degraded: 1});
+
+    rerender({...pref(), search: '^b$'});
+    expect(result.current.rows).toEqual([]);
+    rerender({...pref({searchRegex: true}), search: '^b$'});
+    expect(result.current.rows).toEqual([initial.rows[1]]);
+    expect(result.current.facets).toBe(initial.facets);
+
+    rerender({...pref({healthFilter: ['Healthy']}), search: 'b'});
+    expect(result.current.rows).toEqual([]);
+    expect(result.current.stats.total).toBe(0);
+    expect(services.applications.list).toHaveBeenCalledTimes(1);
+    expect(services.applications.watch).toHaveBeenCalledTimes(1);
+});

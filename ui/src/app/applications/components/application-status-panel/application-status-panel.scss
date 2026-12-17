@@ -1,6 +1,5 @@
 @import 'node_modules/argo-ui/src/styles/config';
 @import 'node_modules/foundation-sites/scss/util/util';
-@import 'node_modules/argo-ui/src/styles/theme';
 
 .help-tip {
     color: $argo-color-gray-4;
@@ -26,11 +25,9 @@
 
 .application-status-panel {
     font-size: 0.875em;
-    @include themify($themes) {
-        background-color: themed('background-2');
-        color: themed('text-1');
-    }
-    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    background: var(--ac-card);
+    color: var(--ac-ink);
+    box-shadow: inset 0 -1px var(--ac-line);
     flex-wrap: nowrap;
     flex-shrink: 1;
     overflow-x: auto;
@@ -51,9 +48,7 @@
         white-space: nowrap;
         flex-shrink: 0;
         font-weight: 500;
-        @include themify($themes) {
-            color: themed('text-1');
-        }
+        color: var(--ac-ink);
 
         a.error {
             color: $argo-failed-color-dark;
@@ -89,6 +84,19 @@
             }
         }
 
+    &__label {
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+        min-height: 18px;
+        margin-inline-end: 10px;
+        color: var(--ac-muted);
+        font-size: 12px;
+        line-height: 1.5;
+        font-weight: 600;
+        letter-spacing: 0.055em;
+    }
+
     &__more-button {
         margin-left: auto;
         font-size: 14px;
@@ -96,18 +104,16 @@
         display: flex;
         padding: 1px 5px;
         cursor: pointer;
-        color: $argo-color-gray-6;
-        border: 1px solid $argo-color-gray-5;
+        color: var(--ac-muted);
+        border: 1px solid var(--ac-line);
     }
 
     &__item {
         margin-top: 5px;
         padding: 5px 20px;
-        font-size: 0.8em;
+        font-size: 12px;
         line-height: 1.2;
-        @include themify($themes) {
-            color: themed('text-1');
-        }
+        color: var(--ac-ink);
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
@@ -137,9 +143,7 @@
         }
 
         &:not(:first-child) {
-            @include themify($themes) {
-                border-left: 1px solid themed('border');
-            }
+            border-left: 1px solid var(--ac-line);
         }
 
         & {
@@ -158,20 +162,17 @@
             }
         }
 
-        label {
-            display: block;
-            @include themify($themes) {
-                color: themed('text-1');
-            }
-            font-size: 13px;
-            margin-right: 10px;
-        }
-
         max-width: 100%;
         width: auto;
     }
 
     &__item-value {
+        gap: 6px;
+
+        > div:has(+ .application-status-panel__item-value__revision) {
+            flex: none;
+            white-space: nowrap;
+        }
         display: flex;
         align-items: baseline;
         margin-bottom: 0.5em;
@@ -183,18 +184,16 @@
             font-size: 1em;
         }
 
-        font-size: 2em;
-        @include themify($themes) {
-            color: themed('text-1');
-        }
+        font-size: 19px;
+        color: var(--ac-ink);
         &--highlight {
-            color: $argo-color-teal-6;
+            color: var(--ac-accent);
         }
 
         // Foundation darkens links on :focus, which is hard to read on the dark theme, and argo-ui
         // removes the outline. Keep each link's color when focused and underline it instead.
         a:focus {
-            color: $argo-color-teal-6;
+            color: var(--ac-accent);
         }
 
         a:focus-visible {
@@ -249,6 +248,8 @@
 
         &__revision-sha {
             margin-left: 0.1em;
+            font-family: ui-monospace, monospace;
+            font-size: 0.92em;
         }
 
         &__revision-main {
@@ -287,9 +288,9 @@
             display: inline;
             border-radius: 5px;
             padding: 2px;
-            border: 1px solid $argo-color-gray-5;
+            border: 1px solid var(--ac-line);
             &:hover {
-                background-color: $argo-color-gray-4;
+                background-color: var(--ac-soft);
             }
         }
 
@@ -300,6 +301,7 @@
     }
 
     &__item-name {
+        color: var(--ac-muted);
         margin: auto 0;
         max-width: $row-width;
         display: -webkit-box;
@@ -331,6 +333,12 @@
     // which overhangs the line box vertically and lost its top edge to a vertical
     // clip. overflow-x: clip, unlike hidden, leaves overflow-y visible.
     &__item-value {
+        gap: 6px;
+
+        > div:has(+ .application-status-panel__item-value__revision) {
+            flex: none;
+            white-space: nowrap;
+        }
         overflow-x: clip;
         overflow-y: visible;
     }

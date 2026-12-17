@@ -17,7 +17,85 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
         line-height: 26px;
         padding-top: 4px;
         padding-bottom: 4px;
-        padding-left: 2em;
+        padding-inline: 12px;
+        background-image: var(--ac-card);
+    }
+
+    // Keep the menu beside the status lines, within the virtual row's fixed height.
+    .columns.applications-table__status-cell:last-child {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-inline: 4px;
+
+        .argo-dropdown {
+            position: relative;
+            inset: auto;
+            transform: none;
+            flex: none;
+            width: 32px;
+        }
+
+        .cell-link {
+            min-width: 0;
+            width: auto;
+            flex: 1;
+        }
+
+        .argo-button {
+            color: var(--ac-muted);
+            min-width: 32px;
+            min-height: 32px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            background: var(--ac-bg);
+        }
+    }
+
+    // On narrow screens preserve both metadata columns and reserve space for the menu.
+    .applications-list__table-row:has(.applications-table__status-cell) {
+        margin: 0 !important;
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(160px, 2.5fr);
+
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        > .columns {
+            max-width: none;
+            padding-inline: 6px;
+            width: auto;
+            min-width: 0;
+        }
+
+        @media screen and (max-width: 640px) {
+            grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) 130px;
+
+            > .columns {
+                padding-inline: 4px;
+            }
+
+            .applications-list__fav-col {
+                padding-right: 4px;
+            }
+        }
+    }
+
+    .applications-list__status {
+        display: block;
+        font-weight: 600;
+        font-size: 12px;
+
+        > span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     }
 
     .applications-list__table-row {
@@ -51,7 +129,9 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
         // Visual reset for the name: it's an <a> (tabIndex=-1) styled to read like plain text,
         // since the row's primary link semantics live on the overlay anchor.
         .applications-list__table-row-name {
-            color: inherit;
+            color: var(--ac-ink);
+            font-weight: 650;
+            font-size: 14px;
             text-decoration: none;
         }
     }
@@ -66,7 +146,9 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
         &:hover,
         &:visited,
         &:active {
-            color: inherit;
+            color: var(--ac-ink);
+            font-weight: 650;
+            font-size: 14px;
             text-decoration: none;
         }
 
@@ -89,7 +171,7 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
 
     .applications-list__meta-column {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         width: 100%;
     }
 
@@ -121,6 +203,8 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
     }
 
     .applications-list__meta-label {
+        color: var(--ac-muted);
+        font-size: 12px;
         min-width: $applications-list-label-min;
         white-space: nowrap;
     }
@@ -171,5 +255,46 @@ $applications-list-xxlarge: calc(map-get($breakpoints, xxlarge) - 1px);
             max-width: 40%;
             flex-shrink: 0;
         }
+    }
+}
+
+
+.applications-table .applications-list__table-row:has(.applications-table__status-cell) {
+    .applications-list__meta-column .applications-list__meta-row {
+        grid-template-columns: minmax(0, 1fr);
+        line-height: 22px;
+    }
+
+    .applications-list__meta-column .applications-list__meta-label {
+        display: none;
+    }
+
+    .applications-list__meta-column .applications-list__meta-row + .applications-list__meta-row {
+        color: var(--ac-muted);
+        font-size: 12px;
+    }
+
+    .applications-list__table-row-name {
+        font-size: 15px;
+        letter-spacing: -0.015em;
+    }
+
+    .applications-table-source {
+        gap: 8px;
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(175px, 2fr);
+    }
+}
+
+.applications-table .applications-list__table-row .applications-list__fav-col {
+    padding-right: 12px;
+
+    button {
+        width: 22px;
+        height: 32px;
+        display: grid;
+        place-items: center;
     }
 }

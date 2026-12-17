@@ -95,12 +95,13 @@ export function Login(props: RouteComponentProps<{}>) {
     return (
         <div className='login'>
             <div className='login__content show-for-medium'>
-                <div className='login__text'>Let's get stuff deployed!</div>
-                <div className='argo__logo' />
+                <img className='argo__logo' src='assets/images/argo.png' alt='' />
+                <div className='login__text'>GitOps for Kubernetes</div>
             </div>
             <div className='login__box'>
                 <div className='login__logo width-control'>
-                    <img className='logo-image' src='assets/images/argo_o.svg' alt='argo' />
+                    <img className='logo-image' src='assets/images/argo_o.svg' alt='' />
+                    <h1>Sign in to Argo CD</h1>
                 </div>
                 {ssoConfigured && (
                     <div className='login__box_saml width-control'>

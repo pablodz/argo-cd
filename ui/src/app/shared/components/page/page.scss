@@ -110,6 +110,10 @@
 }
 
 .login-logout-button {
+    i {
+        display: none;
+    }
+
     border-radius: 3px;
     @include themify($themes) {
         color: themed('light-argo-teal-7');
@@ -234,4 +238,75 @@
             flex-shrink: 0;
         }
     }
+}
+
+.cd-layout .page__top-bar .top-bar,
+.cd-layout .top-bar.flex-top-bar {
+    background: var(--ac-surface);
+    border-color: var(--ac-line);
+
+    .top-bar__title {
+        color: var(--ac-ink);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.065em;
+    }
+
+    .top-bar__breadcrumbs {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ac-ink);
+
+        a {
+            color: var(--ac-accent);
+            font-size: 14px;
+            font-weight: 500;
+
+            &:hover {
+                background: var(--ac-soft);
+            }
+        }
+    }
+
+    .top-bar__sep {
+        height: 15px;
+        border-color: var(--ac-muted);
+    }
+
+    .login-logout-button {
+        color: var(--ac-accent);
+        padding: 6px 10px;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+        border-radius: 7px;
+
+        &:hover {
+            background: var(--ac-soft);
+        }
+    }
+}
+
+// FlexTopBar renders the action row outside the fixed header.
+.page-wrapper .page.page--has-toolbar .page__top-bar {
+    height: 50px;
+}
+
+// On phones the expanded drawer overlays content without changing the page offset.
+@media (max-width: 720px) {
+    .cd-layout .sb-page-wrapper {
+        padding-left: $collapsed-sidebar-width;
+
+        .page__top-bar {
+            left: $collapsed-sidebar-width !important;
+        }
+
+        .flex-top-bar {
+            left: $collapsed-sidebar-width;
+        }
+    }
+}
+
+.cd-layout .page__top-bar .top-bar:first-child {
+    background: var(--ac-wash);
 }

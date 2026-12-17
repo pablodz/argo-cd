@@ -961,57 +961,72 @@ export const ApplicationDetails: FC<RouteComponentProps<{appnamespace: string; n
                                             },
                                             tools: (
                                                 <React.Fragment key='app-list-tools'>
-                                                    <div className='application-details__view-type'>
-                                                        <i
-                                                            className={classNames('fa fa-sitemap', {selected: pref.view === Tree})}
+                                                    <div className='application-details__view-type' role='group' aria-label='Resource view'>
+                                                        <button
+                                                            type='button'
+                                                            aria-label='Tree'
                                                             title='Tree'
+                                                            aria-pressed={pref.view === Tree}
                                                             onClick={() => {
                                                                 appContext.navigation.goto('.', {view: Tree});
                                                                 services.viewPreferences.updatePreferences({appDetails: {...pref, view: Tree}});
-                                                            }}
-                                                        />
+                                                            }}>
+                                                            <i className={'fa fa-sitemap'} aria-hidden='true' />
+                                                        </button>
                                                         {isApplication && (
                                                             <>
-                                                                <i
-                                                                    className={classNames('fa fa-th', {selected: pref.view === Pods})}
+                                                                <button
+                                                                    type='button'
+                                                                    aria-label='Pods'
                                                                     title='Pods'
+                                                                    aria-pressed={pref.view === Pods}
                                                                     onClick={() => {
                                                                         appContext.navigation.goto('.', {view: Pods});
                                                                         services.viewPreferences.updatePreferences({appDetails: {...pref, view: Pods}});
-                                                                    }}
-                                                                />
-                                                                <i
-                                                                    className={classNames('fa fa-network-wired', {selected: pref.view === Network})}
+                                                                    }}>
+                                                                    <i className={'fa fa-th'} aria-hidden='true' />
+                                                                </button>
+                                                                <button
+                                                                    type='button'
+                                                                    aria-label='Network'
                                                                     title='Network'
+                                                                    aria-pressed={pref.view === Network}
                                                                     onClick={() => {
                                                                         appContext.navigation.goto('.', {view: Network});
                                                                         services.viewPreferences.updatePreferences({appDetails: {...pref, view: Network}});
-                                                                    }}
-                                                                />
+                                                                    }}>
+                                                                    <i className={'fa fa-network-wired'} aria-hidden='true' />
+                                                                </button>
                                                             </>
                                                         )}
-                                                        <i
-                                                            className={classNames('fa fa-th-list', {selected: pref.view === List})}
+                                                        <button
+                                                            type='button'
+                                                            aria-label='List'
                                                             title='List'
+                                                            aria-pressed={pref.view === List}
                                                             onClick={() => {
                                                                 appContext.navigation.goto('.', {view: List});
                                                                 services.viewPreferences.updatePreferences({appDetails: {...pref, view: List}});
-                                                            }}
-                                                        />
+                                                            }}>
+                                                            <i className={'fa fa-th-list'} aria-hidden='true' />
+                                                        </button>
                                                         {isApplication &&
                                                             state.extensions &&
                                                             (state.extensions || [])
                                                                 .filter(ext => ext.shouldDisplay(application as appModels.Application))
                                                                 .map(ext => (
-                                                                    <i
+                                                                    <button
+                                                                        type='button'
                                                                         key={ext.title}
-                                                                        className={classNames(`fa ${ext.icon}`, {selected: pref.view === ext.title})}
+                                                                        aria-label={ext.title}
                                                                         title={ext.title}
+                                                                        aria-pressed={pref.view === ext.title}
                                                                         onClick={() => {
                                                                             appContext.navigation.goto('.', {view: ext.title});
                                                                             services.viewPreferences.updatePreferences({appDetails: {...pref, view: ext.title}});
-                                                                        }}
-                                                                    />
+                                                                        }}>
+                                                                        <i className={`fa ${ext.icon}`} aria-hidden='true' />
+                                                                    </button>
                                                                 ))}
                                                     </div>
                                                 </React.Fragment>

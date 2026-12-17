@@ -1,8 +1,9 @@
 import * as React from 'react';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {AuthSettingsCtx} from '../../../shared/context';
 import * as models from '../../../shared/models';
+import {ApplicationTile} from './application-tile';
 import {ApplicationTableRow} from './application-table-row';
 
 const app = {
@@ -69,6 +70,11 @@ const renderRow = (appsInAnyNamespaceEnabled: boolean) =>
     );
 
 describe('ApplicationTableRow', () => {
+    it('exposes the favorite toggle state independently of row navigation', () => {
+        renderRow(false);
+        expect(screen.getByRole('button', {name: 'Add Favorite', pressed: false}).closest('a')).toBeNull();
+    });
+
     it('displays the raw name when apps in any namespace is disabled', () => {
         renderRow(false);
 
@@ -80,5 +86,28 @@ describe('ApplicationTableRow', () => {
         renderRow(true);
 
         expect(screen.getAllByText('team-a/guestbook').length).toBeGreaterThan(0);
+    });
+});
+
+describe('ApplicationTile', () => {
+    it('shows both status values and keeps quick actions accessible without visible button text', () => {
+        const refresh = jest.fn();
+        const remove = jest.fn();
+        render(
+            <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+                <ApplicationTile app={app} selected={false} pref={pref} ctx={ctx} syncApplication={jest.fn()} refreshApplication={refresh} deleteApplication={remove} />
+            </QueryClientProvider>
+        );
+
+        expect(screen.getByRole('button', {name: 'Add Favorite', pressed: false})).toBeVisible();
+        expect(screen.getByText('Healthy')).toBeVisible();
+        expect(screen.getByText('github.com/example/repo').closest('dd')).toHaveAttribute('title', app.spec.source.repoURL);
+        expect(screen.getByText('Project · default')).toBeVisible();
+        expect(screen.getByText('Synced')).toBeVisible();
+        expect(screen.queryByText('Labels:')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', {name: 'Refresh'}));
+        expect(refresh).toHaveBeenCalledWith('guestbook', 'team-a');
+        fireEvent.click(screen.getByRole('button', {name: 'Delete'}));
+        expect(remove).toHaveBeenCalledWith('guestbook', 'team-a');
     });
 });

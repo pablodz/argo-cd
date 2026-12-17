@@ -200,6 +200,7 @@ const SyncFilter = (props: AppFilterProps) => (
 
 const AppHealthFilter = (props: AppFilterProps) => (
     <Filter
+        key={props.pref.healthFilter.join(',')}
         label='HEALTH STATUS'
         selected={props.pref.healthFilter}
         setSelected={s => props.onChange({...props.pref, healthFilter: s})}
@@ -391,7 +392,7 @@ const FavoriteFilter = (props: {value: boolean; onChange: (showFavorites: boolea
                 }}
             />
             <div style={{marginRight: '5px', textAlign: 'center', width: '25px'}}>
-                <i style={{color: '#FFCE25'}} className='fas fa-star' />
+                <i style={{color: '#ffce55'}} className='fas fa-star' />
             </div>
             <div className='filter__item__label'>Favorites Only</div>
         </div>

@@ -16,7 +16,7 @@ $status-panel-toggle-height: 22px;
         height: calc(100vh - 2 * $top-bar-height);
         overflow: hidden;
 
-        @media screen and (max-width: map-get($breakpoints, xxlarge)) {
+        @media screen and (max-width: map-get($breakpoints, xlarge)) {
             height: calc(100vh - 3 * $top-bar-height);
             margin-top: $top-bar-height;
         }
@@ -53,11 +53,9 @@ $status-panel-toggle-height: 22px;
         height: $status-panel-toggle-height;
         padding: 0;
         border-radius: 0 0 6px 6px;
-        @include themify($themes) {
-            background-color: themed('background-2');
-        }
-        box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-        color: $argo-color-gray-6;
+        background-color: var(--ac-surface);
+        box-shadow: var(--ac-shadow);
+        color: var(--ac-muted);
         font-size: 12px;
         cursor: pointer;
         transition:
@@ -65,20 +63,23 @@ $status-panel-toggle-height: 22px;
             background-color 0.2s;
 
         &:hover {
-            @include themify($themes) {
-                background-color: themed('light-argo-gray-2');
-            }
-            color: $argo-success-color;
+            background-color: var(--ac-soft);
+            color: var(--ac-accent);
         }
     }
 
     &__tree {
         padding: 1em;
+        background-color: var(--ac-bg);
 
         flex: 1;
         overflow-x: auto;
         overflow-y: auto;
         overscroll-behavior-x: none;
+
+        &:has(> .application-resource-tree) {
+            background-image: linear-gradient(145deg, var(--ac-surface), transparent 50%);
+        }
     }
 
     &__sliding-panel-pagination-wrap {
@@ -138,25 +139,6 @@ $status-panel-toggle-height: 22px;
         margin: 0 auto;
     }
 
-    &__view-type {
-        margin-bottom: -6px;
-        display: inline-block;
-        vertical-align: middle;
-        white-space: nowrap;
-        i {
-            cursor: pointer;
-            color: $argo-color-gray-5;
-            margin: 0 0.5em;
-            &::before {
-                font-size: 1.5em;
-            }
-        }
-        i.selected {
-            cursor: default;
-            color: $argo-color-gray-7;
-        }
-    }
-
     &__external_link {
         margin-left: 5px;
     }
@@ -210,7 +192,7 @@ $status-panel-toggle-height: 22px;
         }
     }
 
-    @media screen and (max-width: map-get($breakpoints, xxlarge)) {
+    @media screen and (max-width: map-get($breakpoints, xlarge)) {
         .page__content-wrapper {
             min-height: calc(100vh - 3 * 50px);
         }
@@ -270,18 +252,16 @@ $status-panel-toggle-height: 22px;
         z-index: 1;
         padding: 5px;
         display: inline-block;
-        box-shadow: 1px 1px 3px $argo-color-gray-5;
+        box-shadow: var(--ac-shadow);
         position: absolute;
-
-        @include themify($themes) {
-            background: themed('background-2');
-        }
-
+        background: var(--ac-surface);
+        border: 1px solid var(--ac-line);
+        border-radius: 10px;
 
         a {
             padding: 5px;
             margin: 2px;
-            color: $argo-color-gray-6;
+            color: var(--ac-muted);
             border: 1px solid transparent;
             border-radius: 5px;
 
@@ -297,7 +277,8 @@ $status-panel-toggle-height: 22px;
                 transition: background-color 0.2s, border 0.2s, color 0.2s;
                 text-transform: uppercase;
                 &:hover {
-                    background-color: #d1d5d9;
+                    background-color: var(--ac-soft);
+                    color: var(--ac-accent);
                 }
                 &:active {
                     transition: background-color 0.2s, border 0.2s, color 0.2s;
@@ -306,22 +287,14 @@ $status-panel-toggle-height: 22px;
             }
 
             &.group-nodes-button-on {
-                color: $argo-color-gray-1;
-                background-color: $argo-color-gray-6;
-                border: 3px solid $argo-color-teal-4;
-                font-size: 14px;
-                outline-style: solid;
-                &:hover {
-                    background-color: $argo-color-gray-5;
-                }
-
+                color: var(--ac-accent);
+                background-color: var(--ac-soft);
+                border-color: var(--ac-accent);
             }
         }
 
         .separator {
-            @include themify($themes) {
-                border-right: 1px solid themed('border');
-            }
+            border-right: 1px solid var(--ac-line);
             padding-top: 6px;
             padding-bottom: 6px;
         }
@@ -335,10 +308,12 @@ $status-panel-toggle-height: 22px;
             text-align-last: right;
             float: right;
             width: 40px;
-            border: 1px $argo-color-gray-5 solid;
-            background-color: $argo-color-gray-3;
+            border: 1px solid var(--ac-line);
+            border-radius: 4px;
+            background-color: var(--ac-bg);
             padding: 2px;
-            color: $argo-color-gray-7;
+            font-variant-numeric: tabular-nums;
+            color: var(--ac-ink);
         }
     }
 
@@ -372,8 +347,8 @@ $status-panel-toggle-height: 22px;
         .application-status-panel.row {
             flex-flow: unset;
         }
-        .application-status-panel__item label {
-            margin-right: 0;
+        .application-status-panel__label {
+            margin-inline-end: 0;
         }
         .application-status-panel__item {
             padding: 5px 10px;
@@ -472,5 +447,30 @@ $status-panel-toggle-height: 22px;
             vertical-align: middle;
             flex-shrink: 0;
         }
+    }
+}
+
+.application-details .top-bar__action-menu {
+    .argo-split-button__primary,
+    .argo-split-button__toggle {
+        background: var(--ac-soft);
+        color: var(--ac-accent);
+        font-weight: 600;
+        text-transform: none;
+        min-height: 34px;
+
+        &:hover:not([disabled]) {
+            background: var(--ac-icon-bg);
+            color: var(--ac-icon);
+        }
+    }
+
+    .argo-split-button__primary {
+        border-radius: 7px 0 0 7px;
+        border-color: var(--ac-line);
+    }
+
+    .argo-split-button__toggle {
+        border-radius: 0 7px 7px 0;
     }
 }

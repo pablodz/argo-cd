@@ -178,3 +178,38 @@ $slate: #191826;
         }
     }
 }
+
+.sidebar .filters-group {
+    .filters-group__title {
+        color: #ccdae9;
+        border-bottom-color: #394a61;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .filter {
+        color: #c0cfe2;
+        font-size: 14px;
+
+        &__header {
+            color: #a9bdd6;
+            font-size: 11px;
+            letter-spacing: 0.07em;
+            font-weight: 600;
+        }
+
+        &__item {
+            font-variant-numeric: tabular-nums;
+
+            &:hover {
+                background: #203751;
+            }
+
+            &--selected {
+                background: #154449;
+                color: #a2ffea;
+            }
+        }
+    }
+}

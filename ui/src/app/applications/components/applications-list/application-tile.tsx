@@ -1,15 +1,33 @@
+import {FavoriteButton} from './favorite-button';
 import {Tooltip} from 'argo-ui';
 import classNames from 'classnames';
 import * as React from 'react';
-import {Cluster} from '../../../shared/components';
+import {Cluster, formatDate, formatTimestamp} from '../../../shared/components';
 import {ContextApis, AuthSettingsCtx} from '../../../shared/context';
 import * as models from '../../../shared/models';
 import {NoticeIcon} from '../application-notice/notice-icon';
 import {ApplicationURLs} from '../application-urls';
 import * as AppUtils from '../utils';
-import {getAppDefaultSource, OperationState} from '../utils';
-import {services} from '../../../shared/services';
-import {ViewPreferences} from '../../../shared/services';
+import {getAppDefaultSource} from '../utils';
+import {services, ViewPreferences} from '../../../shared/services';
+import {ApplicationStatus} from './application-status';
+
+const TileField = ({label, icon, children, title}: {label: string; icon: string; children: React.ReactNode; title?: string}) => (
+    <div className='applications-tiles__field-row'>
+        <dt className='applications-tiles__field-label'>
+            <i className={'fas fa-' + icon} aria-hidden='true' /> {label}
+        </dt>
+        <dd className='applications-tiles__field-value' title={title}>
+            {children}
+        </dd>
+    </div>
+);
+
+const TileDate = ({date}: {date: string}) => (
+    <time dateTime={date} title={formatTimestamp(date)}>
+        {formatDate(date)}
+    </time>
+);
 
 export interface ApplicationTileProps {
     app: models.Application;
@@ -30,8 +48,11 @@ export const ApplicationTile = ({app, selected, pref, ctx, tileRef, syncApplicat
     const source = getAppDefaultSource(app);
     const isOci = source?.repoURL?.startsWith('oci://');
     const targetRevision = source ? source.targetRevision || 'HEAD' : 'Unknown';
+    const labels = Object.entries(app.metadata.labels || {}).map(([key, value]) => `${key}=${value}`);
     const healthStatus = app.status.health.status;
 
+    const repo = source?.repoURL || '';
+    const lastSync = app.status.operationState?.finishedAt || app.status.operationState?.startedAt;
     const view = pref.appDetails.view;
     const appLink = AppUtils.getAppListLink(ctx, app, view);
 
@@ -45,160 +66,70 @@ export const ApplicationTile = ({app, selected, pref, ctx, tileRef, syncApplicat
             ref={tileRef}
             className={`argo-table-list__row applications-list__entry applications-list__entry--health-${healthStatus} ${selected ? 'applications-tiles__selected' : ''}`}>
             <a
-                className='row applications-tiles__wrapper'
+                className='applications-tiles__wrapper'
                 href={appLink.href}
                 onClick={appLink.onClick}
                 draggable={false}
                 aria-label={AppUtils.appQualifiedName(app, useAuthSettingsCtx?.appsInAnyNamespaceEnabled)}>
-                <div className={`columns small-12 applications-list__info qe-applications-list-${AppUtils.appInstanceName(app)} applications-tiles__item`}>
-                    {/* Header row with icon, title, and action buttons */}
-                    <div className='row'>
-                        <div className={(app.status.summary?.externalURLs?.length > 0 ? 'columns small-10' : 'columns small-11') + ' applications-tiles__title-col'}>
-                            <i className={'icon argo-icon-' + (source?.chart != null ? 'helm' : isOci ? 'oci applications-tiles__item__small' : 'git')} />
+                <div className={`applications-list__info qe-applications-list-${AppUtils.appInstanceName(app)} applications-tiles__item`}>
+                    <div className={classNames('applications-tiles__title-col', {'applications-tiles__title-col--with-links': app.status.summary?.externalURLs?.length > 0})}>
+                        <i className={'icon argo-icon-' + (source?.chart != null ? 'helm' : isOci ? 'oci applications-tiles__item__small' : 'git')} />
+                        <div className='applications-tiles__identity'>
                             <Tooltip content={AppUtils.appInstanceName(app)}>
                                 <span className='applications-list__title'>{AppUtils.appQualifiedName(app, useAuthSettingsCtx?.appsInAnyNamespaceEnabled)}</span>
                             </Tooltip>
-                            <NoticeIcon annotations={app.metadata.annotations} />
+                            <span className='applications-tiles__project' title={app.spec.project}>
+                                Project · {app.spec.project}
+                            </span>
                         </div>
-                        {/* Empty placeholder — the actual buttons live outside the anchor as an
-                            absolutely-positioned sibling, so we don't nest interactive content in <a>. */}
-                        <div className={app.status.summary?.externalURLs?.length > 0 ? 'columns small-2' : 'columns small-1'} aria-hidden='true' />
+                        <NoticeIcon annotations={app.metadata.annotations} />
                     </div>
 
-                    <div className='applications-tiles__fields'>
-                        {/* Project row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Project:'>
-                                Project:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>{app.spec.project}</div>
-                        </div>
+                    <div qe-id='applications-tiles-health-status'>
+                        <ApplicationStatus app={app} />
+                    </div>
 
-                        {/* Labels row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Labels:'>
-                                Labels:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>
-                                <Tooltip
-                                    zIndex={4}
-                                    content={
-                                        <div>
-                                            {Object.keys(app.metadata.labels || {})
-                                                .map(label => ({label, value: app.metadata.labels[label]}))
-                                                .map(item => (
-                                                    <div key={item.label}>
-                                                        {item.label}={item.value}
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    }>
-                                    <span>
-                                        {Object.keys(app.metadata.labels || {})
-                                            .map(label => `${label}=${app.metadata.labels[label]}`)
-                                            .join(', ')}
-                                    </span>
-                                </Tooltip>
-                            </div>
-                        </div>
-
-                        {/* Status row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Status:'>
-                                Status:
-                            </div>
-                            <div className='columns applications-tiles__field-value' qe-id='applications-tiles-health-status'>
-                                <AppUtils.HealthStatusIcon state={app.status.health} /> {app.status.health.status}
-                                &nbsp;
-                                {app.status.sourceHydrator?.currentOperation && (
-                                    <>
-                                        <AppUtils.HydrateOperationPhaseIcon operationState={app.status.sourceHydrator.currentOperation} />{' '}
-                                        {app.status.sourceHydrator.currentOperation.phase}
-                                        &nbsp;
-                                    </>
-                                )}
-                                <AppUtils.ComparisonStatusIcon status={app.status.sync.status} /> {app.status.sync.status}
-                                &nbsp;
-                                <OperationState app={app} quiet={true} />
-                            </div>
-                        </div>
-
-                        {/* Repository row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Repository:'>
-                                Repository:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>
-                                <Tooltip content={source?.repoURL || ''} zIndex={4}>
-                                    <span>{source?.repoURL}</span>
-                                </Tooltip>
-                            </div>
-                        </div>
-
-                        {/* Target Revision row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Target Revision:'>
-                                Target Revision:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>{targetRevision}</div>
-                        </div>
-
-                        {/* Path row (conditional) */}
+                    <dl className='applications-tiles__fields'>
+                        <TileField label='Repository' icon='code-branch' title={repo}>
+                            <Tooltip content={repo} zIndex={4}>
+                                <span>{repo.replace(/^https?:\/\//i, '').replace(/\.git$/, '') || '—'}</span>
+                            </Tooltip>
+                        </TileField>
+                        <TileField label='Revision' icon='tag' title={targetRevision}>
+                            <span className='applications-tiles__revision'>{targetRevision}</span>
+                        </TileField>
                         {source?.path && (
-                            <div className='row applications-tiles__field-row'>
-                                <div className='columns applications-tiles__field-label' title='Path:'>
-                                    Path:
-                                </div>
-                                <div className='columns applications-tiles__field-value'>{source?.path}</div>
-                            </div>
+                            <TileField label='Path' icon='folder' title={source.path}>
+                                {source.path}
+                            </TileField>
                         )}
-
-                        {/* Chart row (conditional) */}
                         {source?.chart && (
-                            <div className='row applications-tiles__field-row'>
-                                <div className='columns applications-tiles__field-label' title='Chart:'>
-                                    Chart:
-                                </div>
-                                <div className='columns applications-tiles__field-value'>{source?.chart}</div>
-                            </div>
+                            <TileField label='Chart' icon='cube' title={source.chart}>
+                                {source.chart}
+                            </TileField>
                         )}
-
-                        {/* Destination row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Destination:'>
-                                Destination:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>
-                                <Cluster server={app.spec.destination.server} name={app.spec.destination.name} />
-                            </div>
-                        </div>
-
-                        {/* Namespace row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Namespace:'>
-                                Namespace:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>{app.spec.destination.namespace}</div>
-                        </div>
-
-                        {/* Created At row */}
-                        <div className='row applications-tiles__field-row'>
-                            <div className='columns applications-tiles__field-label' title='Age:'>
-                                Created At:
-                            </div>
-                            <div className='columns applications-tiles__field-value'>{AppUtils.formatCreationTimestamp(app.metadata.creationTimestamp)}</div>
-                        </div>
-
-                        {/* Last Sync row (conditional) */}
-                        {app.status.operationState && (
-                            <div className='row applications-tiles__field-row'>
-                                <div className='columns applications-tiles__field-label' title='Last sync:'>
-                                    Last Sync:
-                                </div>
-                                <div className='columns applications-tiles__field-value'>
-                                    {AppUtils.formatCreationTimestamp(app.status.operationState.finishedAt || app.status.operationState.startedAt)}
-                                </div>
-                            </div>
+                        <TileField label='Cluster' icon='server' title={app.spec.destination.server}>
+                            <Cluster server={app.spec.destination.server} name={app.spec.destination.name} />
+                        </TileField>
+                        <TileField label='Namespace' icon='layer-group' title={app.spec.destination.namespace}>
+                            {app.spec.destination.namespace || '—'}
+                        </TileField>
+                        {labels.length > 0 && (
+                            <TileField label='Labels' icon='tags' title={labels.join(', ')}>
+                                {labels.join(', ')}
+                            </TileField>
+                        )}
+                    </dl>
+                    <div className='applications-tiles__dates'>
+                        {app.metadata.creationTimestamp && (
+                            <span>
+                                Created <TileDate date={app.metadata.creationTimestamp} />
+                            </span>
+                        )}
+                        {lastSync && (
+                            <span>
+                                Last sync <TileDate date={lastSync} />
+                            </span>
                         )}
                     </div>
                 </div>
@@ -207,16 +138,7 @@ export const ApplicationTile = ({app, selected, pref, ctx, tileRef, syncApplicat
             {/* Header buttons — sibling of the anchor (not nested) so the markup stays valid. */}
             <div className='applications-tiles__header-buttons applications-list__external-link'>
                 <ApplicationURLs urls={app.status.summary?.externalURLs} />
-                <button title={isFav ? 'Remove Favorite' : 'Add Favorite'} className='large-text-height' onClick={handleFavoriteToggle}>
-                    <i
-                        className={isFav ? 'fas fa-star fa-lg' : 'far fa-star fa-lg'}
-                        style={{
-                            cursor: 'pointer',
-                            margin: '-1px 0px 0px 0px',
-                            color: isFav ? '#FFCE25' : '#8fa4b1'
-                        }}
-                    />
-                </button>
+                <FavoriteButton active={isFav} onClick={handleFavoriteToggle} />
             </div>
 
             {/* Action buttons — sibling of the anchor (not nested). */}
@@ -228,7 +150,6 @@ export const ApplicationTile = ({app, selected, pref, ctx, tileRef, syncApplicat
                     onClick={() => syncApplication(app.metadata.name, app.metadata.namespace)}>
                     <i className='fa fa-sync' /> Sync
                 </button>
-                &nbsp;
                 <Tooltip className='custom-tooltip' content={'Refresh'}>
                     {/* Spreading refreshLinkAttrs (= {disabled: isAppRefreshing(app)}) onto a real
                         <button> would actively block clicks while a refresh is in flight, leaving
@@ -237,16 +158,17 @@ export const ApplicationTile = ({app, selected, pref, ctx, tileRef, syncApplicat
                     <button
                         type='button'
                         className='argo-button argo-button--base'
+                        aria-label='Refresh'
                         qe-id='applications-tiles-button-refresh'
                         onClick={() => refreshApplication(app.metadata.name, app.metadata.namespace)}>
                         <i className={classNames('fa fa-redo', {'status-icon--spin': AppUtils.isAppRefreshing(app)})} /> <span className='show-for-xxlarge'>Refresh</span>
                     </button>
                 </Tooltip>
-                &nbsp;
                 <Tooltip className='custom-tooltip' content={'Delete'}>
                     <button
                         type='button'
                         className='argo-button argo-button--base'
+                        aria-label='Delete'
                         qe-id='applications-tiles-button-delete'
                         onClick={() => deleteApplication(app.metadata.name, app.metadata.namespace)}>
                         <i className='fa fa-times-circle' /> <span className='show-for-xxlarge'>Delete</span>

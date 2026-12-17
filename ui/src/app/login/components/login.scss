@@ -1,205 +1,159 @@
-@import 'node_modules/argo-ui/src/styles/config';
-
-$logoPath: 'assets/images/argologo.svg';
-$logoNegativePath: 'assets/images/argo.png';
-
-//for input fields
-
-.argo-field {
-    border-bottom: 2px solid $argo-color-gray-3;
-}
-
 .login {
-    min-height:100vh;
-    background: linear-gradient(to top left, 
-        rgba(122, 139, 207, 0.8) 0%, 
-        rgba(46, 50, 90, 0.8) 100%), 
-        url("assets/images/stars.gif");
     display: flex;
+    min-height: 100vh;
+    padding: clamp(16px, 6vw, 100px);
+    background:
+        radial-gradient(circle at 5% 105%, rgba(248, 113, 80, .35), transparent 35%),
+        radial-gradient(ellipse at 45% 5%, rgba(14, 151, 150, .45), transparent 56%),
+        linear-gradient(130deg, #112b46, #081326);
+    background-color: #0a1930;
 
     &__content {
-        float: left;
+        flex: 1;
         margin: auto;
-        width: calc(100% - 320px);
         text-align: center;
     }
 
     .argo__logo {
-        background-image: url($logoNegativePath);
-        background-repeat: no-repeat;
-        background-size: contain;
-        min-height: 200px;
-        margin: auto;
-        background-position: center;
-        height: 50vh;
+        max-width: 90%;
+        object-fit: contain;
+        height: clamp(180px, 46vh, 500px);
     }
 
-    &__text{
-        position: relative;
-        margin: auto;
-        top: -10vh;
-        color: #FFF;
-        font-size: 2.5rem;
-        font-weight: 100; 
-    }
-
-
-    &__box-wrapper {
-        display: table;
-        width: 100%;
-        height: calc(100% - 60px - 70px - 40px);
-        padding: 20px 0 80px;
-    }
-
-    &__box-outer {
-        display: table-cell;
-        vertical-align: middle;
-        overflow: hidden;
-        float: right;
+    &__text {
+        margin-top: 28px;
+        color: #f3fcff;
+        font-size: clamp(18px, 2.2vw, 36px);
+        font-weight: 500;
+        letter-spacing: -.03em;
     }
 
     &__box {
-        min-width: 320px;
-        width: 20%;
-        margin: 0 auto;
-        padding: 40px;
-        background-color: #fff;
-        position: relative;
-        float: right;
-        min-height: 100vh;
+        width: min(100%, 420px);
+        margin: auto;
+        padding: clamp(24px, 4vw, 52px);
+        color: #132a40;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 12px 32px rgba(0, 8, 24, .18);
 
-        .width-control{
-            max-width: 200px;
-            margin: auto;
-        }
+        .argo-button {
+            color: white;
+            background: #076961;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 15px;
+            text-transform: none;
+            white-space: normal;
+            overflow-wrap: anywhere;
 
-        &_saml {
-            padding: 40px 0;
-        }
-
-        h3, h4, h5 {
-            color: #b268a7;
-            text-align: center;
-            padding-top: 1em;
-            padding-bottom: 1em;
-        }
-
-        h6 {
-            text-align: center;
-        }
-
-        h3 {
-            font-size: 2.25em;
-            font-weight: 100;
-            padding-bottom: 66px;
-
-            @media screen and (max-height: 774px) {
-                padding-bottom: 20px;
+            &:is(:hover, :focus):not(:disabled) {
+                color: white;
+                background: #05524c;
             }
         }
-    }
 
-    &__form-row {
-        padding: 20px 0;
-    }
-
-    &__more-row {
-        padding: 20px 0;
-        text-align: center;
-        font-weight: bold;
-
-        @media screen and (max-height: 774px) {
+        .argo-form-row {
+            margin: 20px 0;
             padding: 0;
         }
 
-        a {
-            font-size: 13px;
-            text-transform: uppercase;
-            color: $argo-color-gray-7;
-            font-weight: 300;
+        .argo-field {
+            height: 44px;
+            border-bottom: 2px solid #8093a5;
+            color: inherit;
+            font-size: 16px;
         }
 
-        p {
-            font-size: 13px;
+        .argo-field-container > label,
+        .argo-field:focus + label.argo-label-placeholder {
+            color: #49647a;
+        }
+
+        .argo-form-row__error-msg {
+            color: #b32c31;
+        }
+
+        :focus-visible {
+            outline: 2px solid #07776e;
+            outline-offset: 3px;
         }
     }
 
     &__saml-separator {
-        margin-top: 15px;
-        color: $argo-color-gray-7;
-        border-bottom: 1px solid $argo-color-gray-4;
-        text-align: center;
-        & > span {
-            position: relative;
-            top: 0.8em;
-            display: inline-block;
-            padding: 0 6px;
-            background: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        color: #49647a;
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid #cedce6;
         }
     }
 
     &__logo {
-        display: block;
-        background-repeat: no-repeat;
-        background-position: center;
         text-align: center;
 
-        &--neg {
-            height: 40px;
-            background-size: contain;
-            background-image: url($logoPath);
-            background-repeat: no-repeat;
-            margin-left: 4.5rem;
-            position: relative;
-            top: 1.5rem;
-            width: 10rem;
-        }
-        &--argo{
-            height: 5rem;
-            background-size: contain;
-            background-image: url(assets/images/Argo.svg);
-            background-repeat: no-repeat;
-            float: left;
-            width: 4rem;  
+        img {
+            width: 88px;
         }
 
-        img.logo-image{
-            max-width: 50%;
-            color: #F77530;
+        h1 {
+            margin: 18px 0 30px;
+            color: inherit;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -.03em;
         }
     }
 
     &__footer {
-        color: $argo-color-gray-2;
-        bottom: 20px;
-        position: absolute;
-        width: 90%;
+        margin-top: 32px;
         text-align: center;
-        left: 20px;        
 
-        & a {
-            color: $argo-color-gray-2;
-            img{
-                width: 36px;
-                filter: invert(50%);
-                -webkit-filter: invert(50%);
+        img {
+            width: 50px;
+            opacity: .65;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        &__box {
+            color: #e9f5ff;
+            background: #11273b;
+            border: 1px solid #39526b;
+
+            .argo-field-container > label,
+            .argo-field:focus + label.argo-label-placeholder,
+            .login__saml-separator {
+                color: #bed3e1;
+            }
+
+            .argo-form-row__error-msg {
+                color: #ffa79e;
+            }
+
+            :focus-visible {
+                outline-color: #74e7d4;
+            }
+
+            .argo-button {
+                color: #082e36;
+                background: #74e7d4;
+
+                &:is(:hover, :focus):not(:disabled) {
+                    color: #082e36;
+                    background: #a2f5e7;
+                }
             }
         }
 
-        .ver {
-            font-size:12px;
-            color: $argo-color-gray-7;
-        }
-
-        &__link {
-            font-size:12px;
-            padding:0px 5px;
+        &__footer img {
+            filter: invert(1);
         }
     }
-
-    ::after {
-        content: '';
-        clear: both;
-    }
-
 }

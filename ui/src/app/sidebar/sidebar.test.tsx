@@ -56,6 +56,22 @@ describe('sidebar version during navigation', () => {
         client.clear();
     });
 
+    it('opens the drawer on a phone and closes it on navigation without updating desktop preferences', async () => {
+        const original = window.matchMedia;
+        window.matchMedia = jest.fn().mockReturnValue({matches: true, addEventListener: jest.fn(), removeEventListener: jest.fn()});
+        jest.mocked(services.version.version).mockResolvedValue({Version: 'v3.7.0'} as any);
+        try {
+            renderNavigation(client);
+            fireEvent.click(screen.getByRole('button', {name: 'Expand sidebar'}));
+            expect(await screen.findByText('v3.7.0')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('link', {name: 'Settings'}));
+            expect(screen.getByRole('button', {name: 'Expand sidebar'})).toHaveAttribute('aria-expanded', 'false');
+            expect(services.viewPreferences.updatePreferences).not.toHaveBeenCalled();
+        } finally {
+            window.matchMedia = original;
+        }
+    });
+
     it('keeps the resolved version across top-level remounts and a delayed refresh', async () => {
         let resolveRefresh: (value: any) => void;
         jest.mocked(services.version.version)

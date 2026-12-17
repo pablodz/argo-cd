@@ -1,3 +1,4 @@
+import {FavoriteButton} from './favorite-button';
 import {Tooltip} from 'argo-ui';
 import * as React from 'react';
 import Moment from 'react-moment';
@@ -49,15 +50,7 @@ export const AppSetTableRow = ({appSet, selected, pref, ctx}: AppSetTableRowProp
                     <div className='applications-list__meta-column'>
                         <div className='applications-list__fav-col'>
                             <Tooltip content={isFav ? 'Remove Favorite' : 'Add Favorite'}>
-                                <button type='button' onClick={handleFavoriteToggle}>
-                                    <i
-                                        className={isFav ? 'fas fa-star' : 'far fa-star'}
-                                        style={{
-                                            cursor: 'pointer',
-                                            color: isFav ? '#FFCE25' : '#8fa4b1'
-                                        }}
-                                    />
-                                </button>
+                                <FavoriteButton active={isFav} onClick={handleFavoriteToggle} />
                             </Tooltip>
                         </div>
                         <div className='applications-list__meta-rows'>

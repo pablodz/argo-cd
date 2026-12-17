@@ -1,6 +1,6 @@
-import {HelpIcon, Tooltip} from 'argo-ui';
+import {Tooltip} from 'argo-ui';
 import * as React from 'react';
-import {ARGO_GRAY6_COLOR, ClipboardText, DataLoader} from '../../../shared/components';
+import {ClipboardText, DataLoader} from '../../../shared/components';
 import {Revision} from '../../../shared/components/revision';
 import {revisionUrl} from '../../../shared/components/urls';
 import {Timestamp} from '../../../shared/components/timestamp';
@@ -25,6 +25,7 @@ import {ConditionCounters} from './condition-counters';
 import {RevisionMetadataPanel} from './revision-metadata-panel';
 import * as utils from '../utils';
 import {COLORS} from '../../../shared/components/colors';
+import {SectionInfo, SectionLabel} from './section-label';
 
 import './application-status-panel.scss';
 
@@ -39,26 +40,10 @@ interface Props {
     showMetadataInfo?: (revision: string) => any;
 }
 
-interface SectionInfo {
-    title: string;
-    helpContent?: string;
-}
-
-const sectionLabel = (info: SectionInfo) => (
-    <label style={{display: 'flex', alignItems: 'flex-start', fontSize: '12px', fontWeight: 600, color: ARGO_GRAY6_COLOR, minHeight: '18px'}}>
-        {info.title}
-        {info.helpContent && (
-            <span style={{marginLeft: '5px'}}>
-                <HelpIcon title={info.helpContent} />
-            </span>
-        )}
-    </label>
-);
-
 const sectionHeader = (info: SectionInfo, onClick?: () => any) => {
     return (
         <div style={{display: 'flex', alignItems: 'center'}}>
-            {sectionLabel(info)}
+            <SectionLabel {...info} />
             {onClick && (
                 <button className='argo-button application-status-panel__more-button' onClick={onClick}>
                     <i className='fa fa-ellipsis-h' />
@@ -433,10 +418,10 @@ export const ApplicationStatusPanel = ({application, collapsed, showDiff, showOp
                     {visibleApplication.spec.sourceHydrator && visibleApplication.status?.sourceHydrator?.currentOperation && (
                         <div className='application-status-panel__item'>
                             <div style={{lineHeight: '19.5px', marginBottom: '0.3em'}}>
-                                {sectionLabel({
-                                    title: 'SOURCE HYDRATOR',
-                                    helpContent: 'The source hydrator reads manifests from git, hydrates (renders) them, and pushes them to a different location in git.'
-                                })}
+                                <SectionLabel
+                                    title='SOURCE HYDRATOR'
+                                    helpContent='The source hydrator reads manifests from git, hydrates (renders) them, and pushes them to a different location in git.'
+                                />
                             </div>
                             {application.spec.sourceHydrator && application.status?.sourceHydrator?.currentOperation && (
                                 <React.Fragment>
@@ -607,14 +592,10 @@ export const ApplicationStatusPanel = ({application, collapsed, showDiff, showOp
                             <React.Fragment>
                                 {data?.assignedWindows && (
                                     <div className='application-status-panel__item' style={{position: 'relative'}}>
-                                        {sectionLabel({
-                                            title: 'SYNC WINDOWS',
-                                            helpContent:
-                                                'The aggregate state of sync windows for this app. ' +
-                                                'Red: no syncs allowed. ' +
-                                                'Yellow: manual syncs allowed. ' +
-                                                'Green: all syncs allowed'
-                                        })}
+                                        <SectionLabel
+                                            title='SYNC WINDOWS'
+                                            helpContent='The aggregate state of sync windows for this app. Red: no syncs allowed. Yellow: manual syncs allowed. Green: all syncs allowed'
+                                        />
                                         <div className='application-status-panel__item-value'>
                                             <ApplicationSyncWindowStatusIcon project={application.spec.project} state={data} />
                                         </div>

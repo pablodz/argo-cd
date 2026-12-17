@@ -193,6 +193,12 @@ describe('virtual-scroll', () => {
             expect(appsLayoutKey([app('a', true), app('b')])).not.toBe(appsLayoutKey([app('a'), app('b', true)]));
         });
 
+        it('remeasures a tile when its first label appears', () => {
+            const base = app('a');
+            const withLabels = {...base, metadata: {...base.metadata, labels: {stage: 'production'}}};
+            expect(appsLayoutKey([withLabels])).not.toBe(appsLayoutKey([base]));
+        });
+
         it('changes when Path, Chart, or Last Sync rows appear or disappear', () => {
             const base = app('a');
             const withPath = {

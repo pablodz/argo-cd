@@ -34,9 +34,22 @@
 
     &__entry {
         padding-left: 1em;
-        border-left: 5px solid $argo-color-gray-4;
+        border-left: 4px solid $argo-color-gray-4;
         padding-right: 1em;
-        color: $argo-color-gray-7;
+        font-size: 13px;
+
+        &.argo-table-list__row {
+            background: var(--ac-surface);
+            color: var(--ac-ink);
+            border-radius: 10px;
+            box-shadow: inset 0 0 0 1px var(--ac-line), var(--ac-shadow);
+
+            &:hover,
+            &.applications-tiles__selected,
+            &:focus-within {
+                box-shadow: inset 0 0 0 2px var(--ac-accent), var(--ac-shadow);
+            }
+        }
 
         // healthy statuses
         &--health-Healthy {
@@ -187,16 +200,76 @@ i.menu_icon {
     vertical-align: middle;
 }
 
-.argo-button {
-    i {
-        @media screen and (max-width: map-get($breakpoints, large)) {
-            margin: 0 auto !important;
+@media screen and (min-width: calc(map-get($breakpoints, large) - 1px)) {
+    .custom-tooltip {
+        display: none !important;
+    }
+}
+
+.cd-layout .applications-list {
+    padding: 14px 16px;
+    @media (min-width: 721px) and (max-width: 1100px) {
+        padding-inline: 12px;
+    }
+
+    @media (max-width: 720px) {
+        padding: 10px;
+    }
+}
+
+.cd-layout .applications-list__toolbar-controls {
+    gap: 6px;
+
+    .argo-button {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        padding: 0;
+        margin: 0;
+        border-radius: 7px;
+        color: var(--ac-ink);
+        background: var(--ac-bg);
+        box-shadow: inset 0 0 0 1px var(--ac-line);
+
+        &[aria-pressed='true'] {
+            color: var(--ac-accent);
+            background: var(--ac-soft);
+            box-shadow: inset 0 0 0 1px var(--ac-accent);
+        }
+    }
+
+    .search-bar__wrapper {
+        margin-left: 0;
+        @media (max-width: 1023px) {
+            flex-basis: 100%;
         }
     }
 }
 
-@media screen and (min-width: calc(map-get($breakpoints, large) - 1px)) {
-    .custom-tooltip {
-        display: none !important;
+.cd-layout .applications-list__favorite {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--ac-muted);
+    font-size: 16px;
+
+    &[aria-pressed='true'] {
+        color: var(--ac-favorite);
+    }
+
+    &:hover {
+        background: var(--ac-icon-bg);
+    }
+
+    i {
+        color: inherit;
     }
 }

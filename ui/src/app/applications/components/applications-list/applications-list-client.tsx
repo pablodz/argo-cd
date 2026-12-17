@@ -8,7 +8,7 @@ import * as models from '../../../shared/models';
 import {AppsListPreferences, services} from '../../../shared/services';
 import {toServerLabelSelector} from '../selectors';
 import * as AppUtils from '../utils';
-import {FilteredApp, getAppFilterResults} from './applications-filter';
+import {getAppFilterResults} from './applications-filter';
 import {showCreateFirstAppState} from './applications-list-empty-state';
 import {createMatcher} from './applications-list-search';
 import {AppsListSourceQuery, AppsListSourceResult} from './applications-list-source';
@@ -61,14 +61,24 @@ export const listViewQuery = (projects: string[], appNamespace: string, names?: 
         }
     });
 
-function filterApplications(applications: models.Application[], pref: AppsListPreferences, search: string, searchRegex: boolean, hydratorEnabled: boolean) {
-    const processedApps = applications.map(app => ({...app, isAppOfAppsPattern: app.status.summary?.isAppOfApps === true}));
-    const filterResults: FilteredApp[] = getAppFilterResults(processedApps, pref, hydratorEnabled);
-    const matchesSearch = createMatcher(search, searchRegex);
-    return {
-        filterResults,
-        filteredApps: filterResults.filter(app => matchesSearch(app.metadata.name, app.metadata.namespace) && Object.values(app.filterResult).every(val => val))
-    };
+// URL changes recreate preference arrays, even when only the page, presentation or search changed.
+// The query key already covers projects and active favorites. Include the complete label filter here
+// because only a subset of its expressions can be sent to the server.
+function filterKey(pref: AppsListPreferences, queryHash: string) {
+    return hashKey([
+        queryHash,
+        pref.labelsFilter,
+        pref.annotationsFilter,
+        pref.syncFilter,
+        pref.autoSyncFilter,
+        pref.healthFilter,
+        pref.hydrationFilter,
+        pref.namespacesFilter,
+        pref.clustersFilter,
+        pref.reposFilter,
+        pref.targetRevisionFilter,
+        pref.operationFilter
+    ]);
 }
 
 export function useApplicationsList({pref, appNamespace, hydratorEnabled}: AppsListSourceQuery): AppsListSourceResult {
@@ -76,7 +86,7 @@ export function useApplicationsList({pref, appNamespace, hydratorEnabled}: AppsL
     // The favorites list is only part of the query while the favorites filter is on, so starring an
     // application with the filter off must not restart the list and watch.
     const names = pref.showFavorites ? pref.favoritesAppList || [] : undefined;
-    // The server narrows the list by the label filters it can evaluate; filterApplications still applies all of them.
+    // The server narrows the list by the label filters it can evaluate; getAppFilterResults still applies all of them.
     const selector = toServerLabelSelector(pref.labelsFilter || []);
     // Preferences arrive as fresh objects on every emission, so pin the query to its key's content.
     const keyHash = hashKey([pref.projectsFilter, appNamespace, names, selector]);
@@ -118,17 +128,25 @@ export function useApplicationsList({pref, appNamespace, hydratorEnabled}: AppsL
     );
 
     const applications = query.data?.items;
-    const derived = React.useMemo(() => {
-        const apps = applications || [];
-        const {filteredApps, filterResults} = filterApplications(apps, pref, pref.search, pref.searchRegex, hydratorEnabled);
+    const filters = filterKey(pref, keyHash);
+    const {candidates, facets} = React.useMemo(() => {
+        const processedApps = (applications || []).map(app => ({...app, isAppOfAppsPattern: app.status.summary?.isAppOfApps === true}));
+        const results = getAppFilterResults(processedApps, pref, hydratorEnabled);
         return {
-            rows: filteredApps,
-            facets: computeAppsListFacets(filterResults),
-            stats: computeAppsListStats(filteredApps),
-            noApplications: showCreateFirstAppState(apps, pref),
-            searchSuggestions: apps
+            candidates: results.filter(app => Object.values(app.filterResult).every(Boolean)),
+            facets: computeAppsListFacets(results)
         };
-    }, [applications, pref, hydratorEnabled]);
+    }, [applications, filters, hydratorEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const {search, searchRegex} = pref;
+    const rows = React.useMemo(() => {
+        if (!search) {
+            return candidates;
+        }
+        const matches = createMatcher(search, searchRegex);
+        return candidates.filter(app => matches(app.metadata.name, app.metadata.namespace));
+    }, [candidates, search, searchRegex]);
+    const stats = React.useMemo(() => computeAppsListStats(rows), [rows]);
 
     return {
         loading: !applications && !query.isError,
@@ -137,7 +155,11 @@ export function useApplicationsList({pref, appNamespace, hydratorEnabled}: AppsL
         failed: query.isError,
         retry: () => refetch(),
         markRefreshing,
-        ...derived
+        rows,
+        facets,
+        stats,
+        noApplications: showCreateFirstAppState(applications || [], pref),
+        searchSuggestions: applications || []
     };
 }
 
