@@ -1,10 +1,9 @@
-import {HelpIcon} from 'argo-ui';
 import * as React from 'react';
-import {ARGO_GRAY6_COLOR} from '../../../shared/components';
 import {Timestamp} from '../../../shared/components/timestamp';
 import * as models from '../../../shared/models';
 import {getAppSetConditionCategory, getAppSetHealthStatus, getHealthStatusColor, HealthStatusIcon} from '../utils';
 import {ConditionCounters} from './condition-counters';
+import {SectionLabel} from './section-label';
 
 import './application-status-panel.scss';
 
@@ -13,22 +12,6 @@ interface Props {
     collapsed?: boolean;
     showConditions?: () => any;
 }
-
-interface SectionInfo {
-    title: string;
-    helpContent?: string;
-}
-
-const sectionLabel = (info: SectionInfo) => (
-    <label style={{display: 'flex', alignItems: 'flex-start', fontSize: '12px', fontWeight: 600, color: ARGO_GRAY6_COLOR, minHeight: '18px'}}>
-        {info.title}
-        {info.helpContent && (
-            <span style={{marginLeft: '5px'}}>
-                <HelpIcon title={info.helpContent} />
-            </span>
-        )}
-    </label>
-);
 
 const getConditionCounts = (conditions: models.ApplicationSetCondition[]) => {
     const counts = {info: 0, warning: 0, error: 0};
@@ -69,7 +52,7 @@ export const ApplicationSetStatusPanel = ({appSet, collapsed, showConditions}: P
     return (
         <div className='application-status-panel row'>
             <div className='application-status-panel__item'>
-                {sectionLabel({title: 'APPSET HEALTH', helpContent: 'The health status of your ApplicationSet derived from its conditions'})}
+                <SectionLabel title='APPSET HEALTH' helpContent='The health status of your ApplicationSet derived from its conditions' />
                 <div className='application-status-panel__item-value' style={{color: healthTextColor}}>
                     <HealthStatusIcon state={{status: healthStatus, message: ''}} />
                     &nbsp;
@@ -80,7 +63,7 @@ export const ApplicationSetStatusPanel = ({appSet, collapsed, showConditions}: P
 
             {conditions.length > 0 && (
                 <div className='application-status-panel__item'>
-                    {sectionLabel({title: 'CONDITIONS'})}
+                    <SectionLabel title='CONDITIONS' />
                     <div className='application-status-panel__item-value application-status-panel__conditions' onClick={() => showConditions && showConditions()}>
                         <ConditionCounters infos={conditionCounts.info} warnings={conditionCounts.warning} errors={conditionCounts.error} />
                     </div>
@@ -89,7 +72,7 @@ export const ApplicationSetStatusPanel = ({appSet, collapsed, showConditions}: P
 
             {latestCondition?.lastTransitionTime && (
                 <div className='application-status-panel__item'>
-                    {sectionLabel({title: 'LAST UPDATED'})}
+                    <SectionLabel title='LAST UPDATED' />
                     <div className='application-status-panel__item-value'>
                         <Timestamp date={latestCondition.lastTransitionTime} />
                     </div>

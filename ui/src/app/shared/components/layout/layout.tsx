@@ -12,7 +12,7 @@ export interface LayoutProps {
     pref: ViewPreferences;
 }
 
-const getBGColor = (theme: string): string => (theme === 'light' ? '#dee6eb' : '#100f0f');
+const getBGColor = (theme: string): string => (theme === 'light' ? '#f2f5fa' : '#0b1220');
 
 export const ThemeWrapper = (props: {children: React.ReactNode; theme: string}) => {
     const [systemTheme] = useTheme({

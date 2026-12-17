@@ -227,11 +227,11 @@ export function Paginate<T>({page, onPageChange, children, data, emptyState, pre
         [focusItemKey, onPageChange]
     );
 
-    function paginator() {
+    function paginator(includeHeader = false) {
         const pageNumMinWidth = `${Math.max(2, String(pageCount).length)}ch`;
         return (
             <div style={{marginBottom: '0.5em'}}>
-                <div style={{display: 'flex', alignItems: 'center', marginBottom: '0.5em'}}>
+                <div className='paginate__controls'>
                     {pageCount > 1 && <Paginator page={currentPage} pageCount={pageCount} pageNumMinWidth={pageNumMinWidth} onPageChange={handlePageChange} />}
                     <div className='paginate__size-menu'>
                         {sortOptions && (
@@ -272,7 +272,7 @@ export function Paginate<T>({page, onPageChange, children, data, emptyState, pre
                         />
                     </div>
                 </div>
-                {showHeader && header}
+                {includeHeader && showHeader && header}
             </div>
         );
     }
@@ -282,7 +282,7 @@ export function Paginate<T>({page, onPageChange, children, data, emptyState, pre
 
     return (
         <React.Fragment>
-            <div className='paginate'>{paginator()}</div>
+            <div className='paginate'>{paginator(true)}</div>
             {sortedData.length === 0 && emptyState ? emptyState() : children(paginatedData, useVirtualScrolling)}
             <div className='paginate'>{pageCount > 1 && paginator()}</div>
         </React.Fragment>

@@ -34,8 +34,10 @@ What's on the page:
 - **Filters sidebar** — filter by project, namespace, labels, and
   ApplicationSet health status (`Healthy`, `Progressing`, `Degraded`,
   `Unknown`). Filters are reflected in the URL so they can be shared or
-  bookmarked.
-- **Health summary** — a pie chart at the top summarizes the health of
+  bookmarked. On screens up to 720 pixels wide, select **Show Filters** in the
+  collapsed sidebar to open filters over the current view. Select **Collapse
+  sidebar** to return to the full list.
+- **Health summary** — the bar above the list shows health counts for
   ApplicationSets matching the current filter.
 - **Tile / table views** — toggle between a tile grid and a table view.
   The table view shows name, namespace, project, health, conditions, and

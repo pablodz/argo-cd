@@ -1,3 +1,4 @@
+import {FavoriteButton} from './favorite-button';
 import {Tooltip} from 'argo-ui';
 import * as React from 'react';
 import Moment from 'react-moment';
@@ -7,11 +8,12 @@ import * as models from '../../../shared/models';
 import {NoticeIcon} from '../application-notice/notice-icon';
 import {ApplicationURLs} from '../application-urls';
 import * as AppUtils from '../utils';
-import {getAppDefaultSource, OperationState} from '../utils';
+import {getAppDefaultSource} from '../utils';
 import {ApplicationsLabels} from './applications-labels';
 import {ApplicationsSource} from './applications-source';
 import {CellLink} from '../../../shared/components';
 import {services} from '../../../shared/services';
+import {ApplicationStatus} from './application-status';
 import {ViewPreferences} from '../../../shared/services';
 
 export interface ApplicationTableRowProps {
@@ -58,22 +60,10 @@ export const ApplicationTableRow = ({app, selected, pref, ctx, syncApplication, 
                     <div className='applications-list__meta-column'>
                         <div className='applications-list__fav-col'>
                             <Tooltip content={isFav ? 'Remove Favorite' : 'Add Favorite'}>
-                                <button type='button' onClick={handleFavoriteToggle}>
-                                    <i
-                                        className={isFav ? 'fas fa-star' : 'far fa-star'}
-                                        style={{
-                                            cursor: 'pointer',
-                                            color: isFav ? '#FFCE25' : '#8fa4b1'
-                                        }}
-                                    />
-                                </button>
+                                <FavoriteButton active={isFav} onClick={handleFavoriteToggle} />
                             </Tooltip>
                         </div>
                         <div className='applications-list__meta-rows'>
-                            <div className='applications-list__meta-row'>
-                                <div className='show-for-xxlarge applications-list__meta-label'>Project:</div>
-                                <div className='applications-list__meta-value'>{app.spec.project}</div>
-                            </div>
                             <div className='applications-list__meta-row'>
                                 <div className='show-for-xxlarge applications-list__meta-label'>Name:</div>
                                 <div className='applications-list__meta-value applications-list__name-value'>
@@ -95,6 +85,10 @@ export const ApplicationTableRow = ({app, selected, pref, ctx, syncApplication, 
                                     </Tooltip>
                                     <ApplicationURLs urls={app.status.summary?.externalURLs} />
                                 </div>
+                            </div>
+                            <div className='applications-list__meta-row'>
+                                <div className='show-for-xxlarge applications-list__meta-label'>Project:</div>
+                                <div className='applications-list__meta-value'>{app.spec.project}</div>
                             </div>
                         </div>
                     </div>
@@ -128,20 +122,12 @@ export const ApplicationTableRow = ({app, selected, pref, ctx, syncApplication, 
                 </div>
 
                 {/* Third column: Status and Actions */}
-                <div className='columns small-2'>
+                <div className='columns small-2 applications-table__status-cell'>
                     {/* Status text/icons wrapped in CellLink so clicking the cell navigates (the icons
                         carry a `title` and would otherwise sit above the overlay as click dead-zones).
                         The `…` ActionMenu below stays OUTSIDE — a <button> nested in an <a> is invalid. */}
                     <CellLink href={appLink.href} onClick={appLink.onClick}>
-                        <AppUtils.HealthStatusIcon state={app.status.health} /> <span>{app.status.health.status}</span> <br />
-                        {app.status.sourceHydrator?.currentOperation && (
-                            <>
-                                <AppUtils.HydrateOperationPhaseIcon operationState={app.status.sourceHydrator.currentOperation} />{' '}
-                                <span>{app.status.sourceHydrator.currentOperation.phase}</span> <br />
-                            </>
-                        )}
-                        <AppUtils.ComparisonStatusIcon status={app.status.sync.status} />
-                        <span>{app.status.sync.status}</span> <OperationState app={app} quiet={true} />
+                        <ApplicationStatus app={app} />
                     </CellLink>
                     <ActionMenu
                         items={[

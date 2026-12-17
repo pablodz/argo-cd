@@ -1,64 +1,118 @@
-@import 'node_modules/argo-ui/src/styles/config';
-@import 'node_modules/argo-ui/src/styles/theme';
-
 .settings-overview {
-    &__redirect-panel {
-        margin: 18px 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (max-width: 930px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    gap: 14px;
+    max-width: 72rem;
+    margin: auto;
+    padding: clamp(16px, 3vw, 40px);
+
+    &__header {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 24px;
+        margin-bottom: 6px;
+        border-radius: 14px;
+        background: var(--ac-banner);
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: -0.025em;
+        }
     }
 
-    
-    &__redirect-panel {
-        position: relative;
-        padding: 20px;
-        font-size: 16px;
-        @include themify($themes) {
-            background-color: themed('background-2'); 
-            color: themed('text-2');;                
+    &__search {
+        display: flex;
+        width: 320px;
+        max-width: 100%;
+        align-items: center;
+        padding: 0 14px;
+        gap: 10px;
+        background: var(--ac-surface);
+        border-radius: 9px;
+        color: var(--ac-muted);
+
+        input {
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+            line-height: 40px;
+            color: var(--ac-ink);
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            margin: 0;
+            padding: 0;
+
+            &::placeholder {
+                color: var(--ac-muted);
+            }
         }
-        border-radius: 4px;
-        box-shadow: 1px 2px 3px rgba(#000, .1);
+    }
+
+    &__redirect-panel {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        border: 1px solid var(--ac-line);
+        border-radius: 12px;
+        color: var(--ac-muted);
+        background: var(--ac-surface);
+        box-shadow: var(--ac-shadow);
+        text-align: left;
         cursor: pointer;
 
-        &:hover {
-            @include themify($themes) {
-                background-color: themed('light-argo-teal-1');                               
-            }
+        &:hover,
+        &:focus-visible {
+            border-color: var(--ac-accent);
+            color: var(--ac-accent);
         }
 
-        &__ico {
-            position: relative;
-            top: -5px;
-            float: left;
-            margin-right: 10px;
-            font-size: 1.6em;
-            color: $argo-success-color;
+        &:focus-visible {
+            outline: 2px solid var(--ac-accent);
+            outline-offset: 2px;
         }
+    }
 
-        &__content {
-            overflow: hidden;
-            width: auto;
-            padding-right: 30px;
-        }
+    &__icon {
+        display: grid;
+        place-items: center;
+        height: 40px;
+        width: 40px;
+        line-height: 40px;
+        text-align: center;
+        border-radius: 10px;
+        color: var(--ac-icon);
+        background: var(--ac-icon-bg);
+    }
 
-        &__title {
-            font-size: 1.2em;
-            color: $argo-color-teal-6;
-        }
+    &__title,
+    &__description {
+        display: block;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
 
-        &__description {
-            font-size: .8125em;
-            @include themify($themes) {                
-                color: themed('text-1');;                
-            }
-        }
+    &__title {
+        color: var(--ac-ink);
+        font-size: 16px;
+        font-weight: 600;
+    }
 
-        &__arrow {
-            position: absolute;
-            top: 50%;
-            right: 30px;
-            transform: translateY(-50%);
-            font-size: 1.4em;
-            color: $argo-color-gray-7;
-        }
+    &__description {
+        margin-top: 4px;
+        color: var(--ac-muted);
+        font-size: 14px;
     }
 }

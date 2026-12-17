@@ -23,15 +23,18 @@ export const AuthOption: React.FC = () => {
     return userInfo.data.loggedIn ? (
         <button
             className='login-logout-button'
+            aria-label='Log out'
             onClick={() => {
                 pauseAutoLogin();
                 window.location.href = requests.toAbsURL('/auth/logout');
             }}>
-            Log out
+            <i className='fa fa-sign-out-alt' aria-hidden='true' />
+            <span>Log out</span>
         </button>
     ) : (
-        <button className='login-logout-button' onClick={() => (window.location.href = getLoginURL(location.href))}>
-            Log in
+        <button className='login-logout-button' aria-label='Log in' onClick={() => (window.location.href = getLoginURL(location.href))}>
+            <i className='fa fa-sign-in-alt' aria-hidden='true' />
+            <span>Log in</span>
         </button>
     );
 };

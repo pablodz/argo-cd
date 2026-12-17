@@ -238,7 +238,8 @@ const ApplicationsToolbar: React.FC<ApplicationsToolbarProps> = ({applications, 
             <Tooltip content='Toggle Health Status Bar'>
                 <button
                     className={`applications-list__accordion argo-button argo-button--base${healthBarPrefs.showHealthStatusBar ? '-o' : ''}`}
-                    style={{border: 'none'}}
+                    aria-label='Show health summary'
+                    aria-pressed={healthBarPrefs.showHealthStatusBar}
                     onClick={() => {
                         const showHealthStatusBar = !healthBarPrefs.showHealthStatusBar;
                         services.viewPreferences.updatePreferences({
@@ -270,9 +271,10 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
     const {List, Summary, Tiles} = AppsListViewKey;
     const authSettings = React.useContext(AuthSettingsCtx);
 
-    function onAppFilterPrefChanged(ctx: ContextApis, newPref: AppsListPreferences) {
+    function onAppFilterPrefChanged(ctx: ContextApis, newPref: AppsListPreferences, resetPage = false) {
         services.viewPreferences.updatePreferences({appList: newPref});
         const params = {
+            ...(resetPage ? {page: 0} : {}),
             proj: newPref.projectsFilter.join(','),
             sync: newPref.syncFilter.join(','),
             autoSync: newPref.autoSyncFilter.join(','),
@@ -360,8 +362,8 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
                                             return (
                                                 <React.Fragment>
                                                     <FlexTopBar
-                                                        key={`toolbar-${healthBarPrefs.showHealthStatusBar}-${pref.view}`}
                                                         toolbar={{
+                                                            searchRow: true,
                                                             tools: (
                                                                 <ApplicationsToolbar
                                                                     applications={list.searchSuggestions}
@@ -421,7 +423,13 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
                                                                 {(pref.view === 'summary' && <ApplicationsSummary stats={stats} />) || (
                                                                     <AppsListPaginate
                                                                         list={list}
-                                                                        header={stats.total > 1 && <AppsStatusBar stats={stats} />}
+                                                                        header={
+                                                                            <AppsStatusBar
+                                                                                stats={stats}
+                                                                                selected={pref.healthFilter}
+                                                                                onSelect={healthFilter => onAppFilterPrefChanged(ctx, {...pref, healthFilter}, true)}
+                                                                            />
+                                                                        }
                                                                         showHeader={healthBarPrefs.showHealthStatusBar}
                                                                         preferencesKey='applications-list'
                                                                         page={pref.page}

@@ -41,5 +41,5 @@ export const ResourcesStatusBar = ({resources}: ResourcesStatusBarProps) => {
         }
     ];
 
-    return <StatusBar readings={readings} />;
+    return <StatusBar label='Resources' readings={readings} />;
 };

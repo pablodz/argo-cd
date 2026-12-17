@@ -44,13 +44,15 @@ function getAppSetReadings(appSets: models.ApplicationSet[]): StatusBarReading[]
 
 export interface AppsStatusBarProps {
     stats: AppsListStats;
+    selected: string[];
+    onSelect: (health: string[]) => void;
 }
 
-export const AppsStatusBar = ({stats}: AppsStatusBarProps) => {
-    if (!stats || stats.total === 0) {
+export const AppsStatusBar = ({stats, selected, onSelect}: AppsStatusBarProps) => {
+    if (!stats) {
         return null;
     }
-    return <StatusBar readings={getAppReadings(stats)} />;
+    return <StatusBar label='Applications' readings={getAppReadings(stats)} selected={selected} onSelect={onSelect} />;
 };
 
 export interface AppSetsStatusBarProps {
@@ -61,5 +63,5 @@ export const AppSetsStatusBar = ({appSets}: AppSetsStatusBarProps) => {
     if (!appSets || appSets.length === 0) {
         return null;
     }
-    return <StatusBar readings={getAppSetReadings(appSets)} />;
+    return <StatusBar label='ApplicationSets' readings={getAppSetReadings(appSets)} />;
 };

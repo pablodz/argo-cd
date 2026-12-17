@@ -14,7 +14,7 @@ export interface ActionMenuProps {
 // Use it as the `anchor` of a DropDownMenu (static items, see ActionMenu) or a DropDown (arbitrary
 // render-prop content, e.g. the application resource list node menu).
 export const ActionMenuButton = () => (
-    <button className='argo-button argo-button--light argo-button--lg argo-button--short' onMouseDown={() => document.body.click()}>
+    <button type='button' aria-label='More actions' className='argo-button argo-button--light argo-button--lg argo-button--short' onMouseDown={() => document.body.click()}>
         <i className='fa fa-ellipsis-v' />
     </button>
 );

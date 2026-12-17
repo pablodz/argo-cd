@@ -1,75 +1,95 @@
-@import 'node_modules/argo-ui/v2/styles/colors.scss';
 @import '../shared/config.scss';
 
-$deselected-text: #818d94;
-
 .sidebar {
-    min-width: $sidebar-width;
     width: $sidebar-width;
-    padding: 0 20px;
-    top: 0;
-    left: 0;
+    padding: 0 14px 16px;
     position: fixed;
-    height: 100vh;
-    max-height: 100vh;
-    color: white;
-    background-color: #0f2733;
+    inset: 0 auto 0 0;
+    color: #c3cfdf;
+    background:
+        linear-gradient(158deg, #302c72 0%, #181f43 30%, #101932 68%, #102c40 100%);
     overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #415672 transparent;
     z-index: 2;
 
-    &__container {
-        padding: 0 5px;
-    }
-
-    &__logo-container {
-        margin-top: 10px;
-        font-size: 12px;
-        color: $deselected-text;
-        margin-left: 12px;
-    }
-
     &__logo {
-        width: 100%;
         display: flex;
-        flex-direction: row-reverse;
         align-items: center;
-        justify-content: flex-end;
-        font-size: 24px;
-        font-weight: 500;
-        margin: 1em 0;
-        margin-left: -7px;
+        gap: 10px;
+        padding: 18px 4px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(205, 226, 255, 0.14);
 
         &__character {
-            cursor: pointer;
-            width: 42px;
+            width: 40px;
+            flex: none;
+            height: 40px;
+            object-fit: contain;
         }
 
         &__text-logo {
-            cursor: pointer;
-            height: 2em;
-            filter: invert(100%);
+            display: block;
+            color: #fff;
+            font-size: 21px;
+            line-height: 34px;
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            white-space: nowrap;
         }
+    }
+
+    &__home {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
     }
 
     &__version {
-        cursor: pointer;
-        width: 110px;
+        width: 76px;
         text-align: left;
+        display: block;
+        max-width: 98px;
+        margin: 0 0 0 50px;
+        height: 21px;
+        color: #b5c7dc;
+        font-size: 12px;
+        line-height: 21px;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        cursor: pointer;
+
+        &:hover {
+            color: white;
+        }
+    }
+
+    &__collapse-button {
+        display: grid;
+        place-items: center;
+        margin-left: auto;
+        width: 32px;
+        height: 32px;
+        color: #cfdeee;
+        background: rgba(170, 203, 235, 0.09);
+        border-radius: 8px;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(170, 203, 235, 0.19);
+        }
     }
 
     &__tooltip {
-        max-width: 300px;
-        @media screen and (max-width: 590px) {
-            max-width: 250px;
-        }
+        max-width: min(300px, 65vw);
     }
 
     &__nav {
         list-style: none;
-        margin: 0;
+        margin: 0 0 18px;
         padding: 0;
     }
 
@@ -77,104 +97,96 @@ $deselected-text: #818d94;
         cursor: pointer;
         display: flex;
         align-items: center;
-        font-size: 16px;
+        gap: 12px;
+        font-family: inherit;
+        font-size: 14px;
         font-weight: 500;
-        $height: 2.5em;
-        height: $height;
-        line-height: $height;
-        color: $deselected-text;
-        // Reset native <a>/<button> chrome so anchors and the filter button match the original divs.
+        line-height: 1.25;
+        min-height: 42px;
+        margin: 3px 0;
+        color: #c3cfdf;
         width: 100%;
         text-align: left;
         text-decoration: none;
         background: none;
         border: none;
-        padding: 0;
-        appearance: none;
-        -webkit-appearance: none; // older Safari still needs the prefix
-        font-family: inherit;
-
-        // Visible keyboard focus on the dark sidebar background (default ring is low-contrast here).
-        &:focus-visible {
-            outline: 2px solid #fe733f;
-            outline-offset: -2px;
-        }
+        border-radius: 9px;
+        padding: 6px 10px;
+        overflow-wrap: anywhere;
 
         i {
-            font-size: 26px;
-            color: white;
-            width: 40px;
-            padding-right: 45px;
+            flex: none;
+            font-size: 21px;
+            width: 24px;
+            text-align: center;
         }
 
-        i.fa {
-            font-size: 22px;
-            margin-left: 2px;
-            margin-right: -2px;
-            width: 32px;           
+        i.fa,
+        i.fas {
+            font-size: 17px;
         }
 
-        &--active {
+        &:hover,
+        &:focus {
+            background: rgba(194, 218, 255, 0.09);
             color: white;
-            // Out-specify argo-ui's global `a:hover { color: teal }` so the active item stays white.
-            &:hover,
-            &:focus {
-                color: white;
-            }
-            i {
-                color: #fe733f;
-            }
+        }
+
+        &--active,
+        &--active:hover,
+        &--active:focus {
+            background: linear-gradient(105deg, #484989, #303d73);
+            box-shadow: inset 3px 0 #ff9569;
+            color: #fff;
+            font-weight: 600;
         }
     }
 
-    &__collapse-button {
-        text-align: center;
-        cursor: pointer;
-        margin-left: auto;
-        margin-bottom: 1em;
-        font-size: 20px;
-        color: $deselected-text;
+    &__container :focus-visible {
+        outline: 2px solid #ff9368;
+        outline-offset: 1px;
     }
 
     &--collapsed {
-        min-width: $collapsed-sidebar-width;
         width: $collapsed-sidebar-width;
-        padding: 15px 5px;
-        overflow: hidden !important;
+        padding: 0 7px;
 
         .sidebar__logo {
-            margin-left: 0;
             flex-direction: column;
-            margin-bottom: 18px;
-            margin-top: -7px;
-            justify-content: center;
+            padding: 14px 0;
         }
 
         .sidebar__collapse-button {
             margin-left: 0;
-            margin-top: 1em;
         }
 
-        .sidebar__logo img {
-            margin-right: 0;
+        .sidebar__nav-item {
+            justify-content: center;
+            padding: 0;
         }
 
-        .sidebar__nav-item i {
-            margin-right: 0;
-            margin-left: 7px;
+        #sidebar-tools {
+            display: none;
         }
+    }
 
-        .sidebar__nav-item i.fa {
-            margin-left: 9px;
-        }
+    @media (max-width: 720px) {
+        z-index: 10;
 
-        .sidebar__filter-button {
-            i {
-                font-size: 14px;
-                margin-top: 2em;
-                margin-left: 13px;
-                color: $deselected-text;
-            }
+        &:not(&--collapsed) {
+            box-shadow: 14px 0 38px rgba(4, 12, 22, 0.34);
         }
+    }
+}
+
+.sidebar #sidebar-tools .argo-field {
+    background: rgba(7, 15, 40, 0.5);
+    border: 1px solid #44577b;
+    border-radius: 6px;
+    color: white;
+    padding-inline: 8px;
+
+    &::placeholder {
+        color: #b5c7dc;
     }
 }

@@ -1,3 +1,4 @@
+import {FavoriteButton} from './favorite-button';
 import {Tooltip} from 'argo-ui';
 import * as React from 'react';
 import {ContextApis, AuthSettingsCtx} from '../../../shared/context';
@@ -35,23 +36,17 @@ export const AppSetTile = ({appSet, selected, pref, ctx, tileRef}: AppSetTilePro
             ref={tileRef}
             className={`argo-table-list__row applications-list__entry applications-list__entry--health-${healthStatus} ${selected ? 'applications-tiles__selected' : ''}`}>
             <a
-                className='row applications-tiles__wrapper'
+                className='applications-tiles__wrapper'
                 href={appSetLink.href}
                 onClick={appSetLink.onClick}
                 draggable={false}
                 aria-label={AppUtils.appQualifiedName(appSet, useAuthSettingsCtx?.appsInAnyNamespaceEnabled)}>
-                <div className={`columns small-12 applications-list__info qe-applications-list-${AppUtils.appInstanceName(appSet)} applications-tiles__item`}>
-                    {/* Header row with icon, title, and action buttons */}
-                    <div className='row'>
-                        <div className='columns small-11 applications-tiles__title-col'>
-                            <i className='icon argo-icon-applicationset' />
-                            <Tooltip content={AppUtils.appInstanceName(appSet)}>
-                                <span className='applications-list__title'>{AppUtils.appQualifiedName(appSet, useAuthSettingsCtx?.appsInAnyNamespaceEnabled)}</span>
-                            </Tooltip>
-                        </div>
-                        {/* Empty placeholder — the actual buttons live outside the anchor as an
-                            absolutely-positioned sibling, so we don't nest interactive content in <a>. */}
-                        <div className='columns small-1' aria-hidden='true' />
+                <div className={`applications-list__info qe-applications-list-${AppUtils.appInstanceName(appSet)} applications-tiles__item`}>
+                    <div className='applications-tiles__title-col'>
+                        <i className='icon argo-icon-applicationset' />
+                        <Tooltip content={AppUtils.appInstanceName(appSet)}>
+                            <span className='applications-list__title'>{AppUtils.appQualifiedName(appSet, useAuthSettingsCtx?.appsInAnyNamespaceEnabled)}</span>
+                        </Tooltip>
                     </div>
 
                     <div className='applications-tiles__fields'>
@@ -114,16 +109,7 @@ export const AppSetTile = ({appSet, selected, pref, ctx, tileRef}: AppSetTilePro
 
             {/* Header buttons — sibling of the anchor (not nested) so the markup stays valid. */}
             <div className='applications-tiles__header-buttons applications-list__external-link'>
-                <button title={isFav ? 'Remove Favorite' : 'Add Favorite'} className='large-text-height' onClick={handleFavoriteToggle}>
-                    <i
-                        className={isFav ? 'fas fa-star fa-lg' : 'far fa-star fa-lg'}
-                        style={{
-                            cursor: 'pointer',
-                            margin: '-1px 0px 0px 0px',
-                            color: isFav ? '#FFCE25' : '#8fa4b1'
-                        }}
-                    />
-                </button>
+                <FavoriteButton active={isFav} onClick={handleFavoriteToggle} />
             </div>
         </div>
     );

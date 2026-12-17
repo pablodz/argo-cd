@@ -162,3 +162,9 @@ test('highlights the correct page until the user navigates, and resets when the 
     rerender(paginator({...props, page: 1, focusItemKey: '1'}));
     expect(onPageChange).toHaveBeenLastCalledWith(0);
 });
+
+test('renders the summary only above the data while retaining both page controls', () => {
+    render(paginator({header: <span>Health summary</span>, showHeader: true}));
+    expect(screen.getAllByText('Health summary')).toHaveLength(1);
+    expect(screen.getAllByText('Next')).toHaveLength(2);
+});

@@ -8,64 +8,99 @@ require('./settings-overview.scss');
 const settings = [
     {
         title: 'Accounts',
-        description: 'Configure Accounts',
+        description: 'Manage local accounts and access tokens',
+        icon: 'users',
         path: './accounts'
     },
     {
         title: 'Clusters',
-        description: 'Configure connected Kubernetes clusters',
+        description: 'Manage connected Kubernetes clusters',
+        icon: 'server',
         path: './clusters'
     },
     {
         title: 'GnuPG keys',
-        description: 'Configure GnuPG public keys for commit verification',
+        description: 'Verify commits with trusted public keys',
+        icon: 'key',
         path: './gpgkeys'
     },
     {
         title: 'Projects',
-        description: 'Configure Argo CD projects',
+        description: 'Manage project permissions and deployment targets',
+        icon: 'layer-group',
         path: './projects'
     },
     {
         title: 'Repositories',
-        description: 'Configure connected repositories',
+        description: 'Manage repository connections and credentials',
+        icon: 'code-branch',
         path: './repos'
     },
     {
         title: 'Repository certificates and known hosts',
-        description: 'Configure repository certificates and known hosts for connecting Git repositories',
+        description: 'Manage TLS certificates and SSH host keys',
+        icon: 'shield-alt',
         path: './certs'
     },
     {
         title: 'Appearance',
-        description: 'Configure themes in UI',
+        description: 'Choose a light, dark or system theme',
+        icon: 'adjust',
         path: './appearance'
     },
     {
         title: 'Advanced',
-        description: 'View Argo CD instance configuration',
+        description: 'Inspect this Argo CD instance’s configuration',
+        icon: 'sliders-h',
         path: './advanced'
     }
 ];
 
 export const SettingsOverview: React.FC = () => {
     const context = React.useContext(Context);
+    const [query, setQuery] = React.useState('');
+    const searchInput = React.useRef<HTMLInputElement>(null);
+    React.useEffect(() => {
+        const input = searchInput.current;
+        const onInput = () => setQuery(input.value);
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                input.value = '';
+                setQuery('');
+            }
+        };
+        input.addEventListener('input', onInput);
+        input.addEventListener('keydown', onKeyDown);
+        return () => {
+            input.removeEventListener('input', onInput);
+            input.removeEventListener('keydown', onKeyDown);
+        };
+    }, []);
+
+    const term = query.trim().toLowerCase();
+    const matches = settings.filter(item => (item.title + ' ' + item.description).toLowerCase().includes(term));
+
     return (
-        <Page title='Settings' toolbar={{breadcrumbs: [{title: 'Settings'}]}}>
+        <Page title='Settings' topBarTitle='' toolbar={{breadcrumbs: [{title: 'Settings'}]}}>
             <div className='settings-overview'>
-                <div className='argo-container'>
-                    {settings.map(item => (
-                        <div key={item.path} className='settings-overview__redirect-panel' onClick={() => context.navigation.goto(item.path)}>
-                            <div className='settings-overview__redirect-panel__content'>
-                                <div className='settings-overview__redirect-panel__title'>{item.title}</div>
-                                <div className='settings-overview__redirect-panel__description'>{item.description}</div>
-                            </div>
-                            <div className='settings-overview__redirect-panel__arrow'>
-                                <i className='fa fa-angle-right' />
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <header className='settings-overview__header'>
+                    <h1>Instance settings</h1>
+                    <label className='settings-overview__search'>
+                        <i className='fa fa-search' aria-hidden='true' />
+                        <input ref={searchInput} type='search' aria-label='Search settings' placeholder='Search settings' />
+                    </label>
+                </header>
+                {!matches.length && <p role='status'>No matching settings. Try a different name or press Escape to clear the search.</p>}
+                {matches.map(item => (
+                    <button key={item.path} type='button' className='settings-overview__redirect-panel' onClick={() => context.navigation.goto(item.path)}>
+                        <i className={`settings-overview__icon fa fa-${item.icon}`} aria-hidden='true' />
+                        <span>
+                            <span className='settings-overview__title'>{item.title}</span>
+                            <span className='settings-overview__description'>{item.description}</span>
+                        </span>
+                        <i className='fa fa-angle-right' aria-hidden='true' />
+                    </button>
+                ))}
             </div>
         </Page>
     );

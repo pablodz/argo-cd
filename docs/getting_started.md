@@ -244,7 +244,10 @@ events, and assessed health status.
 
 ### Syncing via UI
 
-On the Applications page, click on *Sync* button of the guestbook application:
+On the Applications page, select **Sync** on the guestbook application.
+
+When the health summary is visible, select a count such as **Degraded** to show only applications with that status.
+Select **Clear health filter** to restore the other health states while keeping your search and other filters.
 
 ![guestbook app](assets/guestbook-app.png)
 

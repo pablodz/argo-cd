@@ -160,6 +160,9 @@ export function tileHeightBits(app: models.AbstractApplication): number {
     if (application.status?.operationState) {
         bits |= 8;
     }
+    if (application.metadata?.labels && Object.keys(application.metadata.labels).length) {
+        bits |= 16;
+    }
     return bits;
 }
 

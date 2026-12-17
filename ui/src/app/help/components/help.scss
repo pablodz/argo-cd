@@ -1,68 +1,41 @@
-@import 'node_modules/argo-ui/src/styles/config';
-@import 'node_modules/argo-ui/src/styles/theme';
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
+    gap: 16px;
+    max-width: 72rem;
+    margin: auto;
+    padding: clamp(16px, 3vw, 40px);
+}
 
 .help-box {
-    min-height: 170px;
-    margin: 30px 10px;
-    padding: 30px 30px;
-    text-align: center;
-    @include themify($themes) {
-        background-color: themed('background-2');  
-        color: themed('text-1');      
-    }
-    box-shadow: 0 0 3px rgba(#000,.3);
+    display: grid;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--ac-line);
+    background: var(--ac-surface);
+    border-radius: 12px;
+    box-shadow: var(--ac-shadow);
 
-    &__ico {
-        width: 180px;
-        height: 180px;
-        margin: 0 auto;
-        background-size: 100%;
-        opacity: .5;
-
-        &--manual {
-            background-image: url('assets/images/User-Manual-200.png');
-        }
-
-        &--email {
-            background-image: url('assets/images/Message-200.png');
-        }
-
-        &--download {
-            background-image: url('assets/images/Download-200.png');
-        }
-    }
-
-    &__docker-logo {
-        width: 23px;
-        height: 23px;
-        vertical-align: baseline;
-    }
-
-    h3 {
-        margin: 40px 0 60px;
+    > i {
+        color: var(--ac-accent);
         font-size: 22px;
     }
 
-    a {
+    h2 {
+        color: var(--ac-ink);
+        margin: 4px 0 12px;
         font-size: 18px;
-        font-weight: bold;
+        font-weight: 600;
     }
 
-    &__link {
-        display: block;
-    }
+    .argo-button {
+        white-space: normal;
+        overflow-wrap: anywhere;
 
-    &__download {
-        i {
-            width: 30px;
-            font-size: 24px;
-        }
-    }
-
-    .user-info-panel-buttons {
-        margin-top: 10px;
-        &:focus {
-            background-color: $argo-color-gray-4;
+        &:focus-visible {
+            outline: 2px solid var(--ac-accent);
+            outline-offset: 2px;
         }
     }
 }

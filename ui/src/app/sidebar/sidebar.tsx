@@ -37,6 +37,35 @@ export const Sidebar = (props: SidebarProps) => {
     const {data: version, isPending, isFetching} = useQuery(versionQueries.get());
     const locationPath = useLocation().pathname;
 
+    const [mobile, setMobile] = React.useState(() => window.matchMedia?.('(max-width: 720px)').matches ?? false);
+    const [drawerOpen, setDrawerOpen] = React.useState(false);
+    const collapsed = props.pref.hideSidebar || (mobile && !drawerOpen);
+
+    React.useEffect(() => {
+        const query = window.matchMedia?.('(max-width: 720px)');
+        const onResize = () => {
+            setMobile(query.matches);
+            setDrawerOpen(false);
+        };
+        query?.addEventListener('change', onResize);
+        return () => query?.removeEventListener('change', onResize);
+    }, []);
+
+    const navigate = (path: string) => {
+        setDrawerOpen(false);
+        context.history.push(path);
+    };
+
+    const toggleSidebar = () => {
+        if (mobile) {
+            setDrawerOpen(collapsed);
+            if (!props.pref.hideSidebar) {
+                return;
+            }
+        }
+        services.viewPreferences.updatePreferences({...props.pref, hideSidebar: !props.pref.hideSidebar});
+    };
+
     const tooltipProps = {
         placement: 'right' as Placement,
         popperOptions: {
@@ -49,27 +78,28 @@ export const Sidebar = (props: SidebarProps) => {
     };
 
     return (
-        <div className={`sidebar ${props.pref.hideSidebar ? 'sidebar--collapsed' : ''}`}>
+        <div className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''}`}>
             <div className='sidebar__container'>
                 <div className='sidebar__logo'>
-                    <div onClick={() => services.viewPreferences.updatePreferences({...props.pref, hideSidebar: !props.pref.hideSidebar})} className='sidebar__collapse-button'>
-                        <i className={`fas fa-arrow-${props.pref.hideSidebar ? 'right' : 'left'}`} />
-                    </div>
-                    {!props.pref.hideSidebar && (
-                        <div className='sidebar__logo-container'>
-                            <img
-                                onClick={() => context.history.push('/')}
-                                title={'Go to start page'}
-                                src='assets/images/argologo.svg'
-                                alt='Argo'
-                                className='sidebar__logo__text-logo'
-                            />
-                            <div className='sidebar__version' onClick={props.onVersionClick}>
+                    <div className='sidebar__brand'>
+                        <button type='button' className='sidebar__home' aria-label='Go to start page' onClick={() => navigate('/')}>
+                            <img src='assets/images/logo.png' alt='Argo' className='sidebar__logo__character' />
+                            {!collapsed && <span className='sidebar__logo__text-logo'>Argo CD</span>}
+                        </button>
+                        {!collapsed && (
+                            <button type='button' className='sidebar__version' onClick={props.onVersionClick}>
                                 {version ? version.Version || 'Unknown' : isPending || isFetching ? 'Loading...' : 'Unknown'}
-                            </div>
-                        </div>
-                    )}
-                    <img onClick={() => context.history.push('/')} title={'Go to start page'} src='assets/images/logo.png' alt='Argo' className='sidebar__logo__character' />{' '}
+                            </button>
+                        )}
+                    </div>
+                    <button
+                        type='button'
+                        onClick={toggleSidebar}
+                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        aria-expanded={!collapsed}
+                        className='sidebar__collapse-button'>
+                        <i className={`fas fa-angle-${collapsed ? 'right' : 'left'}`} />
+                    </button>
                 </div>
 
                 <nav aria-label='Main'>
@@ -94,24 +124,20 @@ export const Sidebar = (props: SidebarProps) => {
                                                     return;
                                                 }
                                                 e.preventDefault();
-                                                context.history.push(item.path);
+                                                navigate(item.path);
                                             }}>
                                             <i className={item?.iconClassName || ''} />
-                                            {!props.pref.hideSidebar && item.title}
+                                            {!collapsed && item.title}
                                         </a>
                                     </Tooltip>
                                 </li>
                             );
                         })}
 
-                        {props.pref.hideSidebar && (
+                        {collapsed && (
                             <li className='sidebar__nav-li'>
                                 <Tooltip content='Show Filters' {...tooltipProps}>
-                                    <button
-                                        type='button'
-                                        aria-label='Show Filters'
-                                        onClick={() => services.viewPreferences.updatePreferences({...props.pref, hideSidebar: !props.pref.hideSidebar})}
-                                        className='sidebar__nav-item sidebar__filter-button'>
+                                    <button type='button' aria-label='Show Filters' onClick={toggleSidebar} className='sidebar__nav-item sidebar__filter-button'>
                                         <div>
                                             <i className={`fas fa-filter`} />
                                         </div>

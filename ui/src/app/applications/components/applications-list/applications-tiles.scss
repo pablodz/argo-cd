@@ -37,14 +37,15 @@
 .applications-tiles {
     display: grid;
     gap: 24px;
-    grid-template-columns: repeat(auto-fill,minmax(370px,1fr));
+    grid-template-columns: repeat(auto-fill,minmax(370px, 1fr));
+    @media (max-width: 640px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
     padding: 0;
 
     &__wrapper {
-        // <a> defaults to display: inline; we need block-level layout for height:100%
-        // and Foundation's .row internals to work like they did when this was a <div>.
+        // Stretch the link to cover the space above the action row.
         display: block;
-        height: 100%;
         color: inherit;
         text-decoration: none;
 
@@ -57,7 +58,7 @@
         // Scoped via :has so AppSet tiles (which don't render an actions sibling) don't
         // get wasted whitespace.
         &:has(~ .applications-tiles__actions) {
-            padding-bottom: 50px;
+            padding-bottom: 52px;
         }
     }
 
@@ -69,7 +70,7 @@
     // while the children get `pointer-events: auto` so they still receive their own clicks.
     &__header-buttons {
         position: absolute;
-        top: 10px;
+        top: 16px;
         right: 14px;
         z-index: 1;
         pointer-events: none;
@@ -80,9 +81,35 @@
     }
 
     &__item {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
+        display: block;
+
+        &.applications-list__info {
+            padding: 0 0 12px;
+            line-height: 22px;
+        }
+
+        .applications-list__status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 16px;
+            padding: 0;
+            border-radius: 6px;
+            font-weight: 600;
+            white-space: normal;
+
+            > span {
+                display: flex;
+                border-radius: 6px;
+                padding: 2px 8px;
+                background: var(--ac-bg);
+                font-size: 12px;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }
+        }
+
         &__small {
             font-size: 14px;
             margin-bottom: 3px;
@@ -99,20 +126,48 @@
         bottom: 8px;
         left: 0;
         right: 0;
-        // Match the entry's horizontal padding (1em) plus the Foundation column gutter
-        // (0.9375rem) so the buttons align with the labels above.
-        padding: 0 calc(1em + 0.9375rem);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        line-height: normal;
+        border-top: 1px solid var(--ac-line);
+        padding: 9px 16px 0;
         z-index: 1;
         pointer-events: none;
 
         button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
             pointer-events: auto;
+        }
+
+        .argo-button[aria-label='Delete'] {
+            margin-left: auto;
+            background: transparent;
+            color: var(--ac-muted);
+
+            &:hover,
+            &:focus-visible {
+                background: var(--ac-bg);
+                color: var(--ac-ink);
+            }
         }
     }
 
     .argo-table-list__row {
-        padding-top: 0;
-        padding-bottom: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+
+        .applications-tiles__wrapper {
+            margin: 0;
+            width: 100%;
+            flex: 1;
+        }
 
         .columns.applications-tiles__field-label {
             overflow: visible;
@@ -125,9 +180,6 @@
             white-space: normal;
             text-overflow: clip;
         }
-    }
-    &__selected {
-        box-shadow: 0 0 0 1px $argo-color-teal-5;
     }
 
     .applications-list__title {
@@ -147,6 +199,10 @@
 
         .applications-list__title {
             width: auto;
+            color: var(--ac-ink);
+            font-size: 18px;
+            font-weight: 650;
+            margin-left: 0;
             flex: 0 1 auto;
             overflow: visible;
         }
@@ -155,7 +211,8 @@
     .applications-tiles__fields {
         display: grid;
         grid-template-columns: max-content minmax(0, 1fr);
-        column-gap: 1rem;
+        padding: 0 16px;
+        column-gap: 12px;
         align-items: baseline;
     }
 
@@ -169,6 +226,8 @@
     }
 
     .applications-tiles__field-label {
+        color: var(--ac-muted);
+        font-size: 13px;
         width: auto;
         max-width: none;
         float: none;
@@ -224,5 +283,178 @@
 @media screen and (min-width: calc(map-get($breakpoints, xxlarge) - 1px)) {
     .applications-tiles__action-tooltip {
         display: none !important;
+    }
+}
+
+.applications-tiles .applications-list__entry {
+    .applications-tiles__item > .applications-tiles__title-col {
+        margin: 0;
+        padding: 12px 50px 12px 16px;
+        min-height: 68px;
+        background: var(--ac-card);
+        border-radius: 7px 10px 0 0;
+        border-bottom: 1px solid var(--ac-line);
+        max-width: none;
+        flex: none;
+
+        &--with-links {
+            padding-right: 88px;
+        }
+    }
+
+    .applications-tiles__title-col {
+        min-width: 0;
+
+        > .icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: none;
+            border-radius: 11px;
+            color: var(--ac-icon);
+            background: var(--ac-icon-bg);
+            font-size: 18px;
+        }
+
+        .applications-list__title {
+            padding: 0;
+        }
+    }
+
+    .applications-tiles__header-buttons {
+        top: 17px;
+        right: 9px;
+        display: flex;
+        align-items: center;
+        height: 34px;
+        color: var(--ac-muted);
+    }
+
+    .applications-tiles__field-value {
+        font-weight: 400;
+    }
+}
+
+.applications-tiles {
+    &__identity {
+        min-width: 0;
+        margin-left: 12px;
+        line-height: 1.35;
+
+        .applications-list__title {
+            display: block;
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+    }
+
+    &__project {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--ac-muted);
+        font-size: 12px;
+    }
+
+    dl.applications-tiles__fields {
+        margin: 0;
+        font-size: 13px;
+        line-height: 24px;
+        grid-template-columns: 96px minmax(0, 1fr);
+        align-items: center;
+        column-gap: 8px;
+
+        dt,
+        dd {
+            margin: 0;
+            font-weight: 400;
+        }
+
+        dt {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        dt i {
+            width: 15px;
+            text-align: center;
+            flex: none;
+            font-size: 11px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        dl.applications-tiles__fields {
+            grid-template-columns: 78px minmax(0, 1fr);
+
+            dt i {
+                display: none;
+            }
+        }
+    }
+
+    &__revision {
+        display: inline-block;
+        font-family: ui-monospace, monospace;
+        padding: 1px 6px;
+        background: var(--ac-bg);
+        color: var(--ac-ink);
+        font-size: 12px;
+        border-radius: 4px;
+        line-height: 17px;
+    }
+
+    &__dates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 14px;
+        margin: 10px 16px 0;
+        color: var(--ac-muted);
+        font-size: 12px;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .applications-list__entry.argo-table-list__row {
+        border-left: 0;
+        border-radius: 14px;
+        box-shadow: 0 0 0 1px var(--ac-line), var(--ac-shadow);
+
+        &:hover,
+        &:focus-within,
+        &.applications-tiles__selected {
+            box-shadow: 0 0 0 2px var(--ac-accent), var(--ac-shadow);
+        }
+
+        .applications-tiles__title-col {
+            border-radius: 14px 14px 0 0;
+        }
+    }
+
+    .applications-list__status {
+        [data-status='Healthy'],
+        [data-status='Synced'] {
+            color: var(--ac-success);
+            background: var(--ac-success-bg);
+        }
+
+        [data-status='Degraded'],
+        [data-status='Missing'] {
+            color: var(--ac-danger);
+            background: var(--ac-danger-bg);
+        }
+
+        [data-status='OutOfSync'] {
+            color: var(--ac-warning);
+            background: var(--ac-warning-bg);
+        }
+
+        [data-status='Progressing'] {
+            color: var(--ac-accent);
+            background: var(--ac-soft);
+        }
     }
 }
